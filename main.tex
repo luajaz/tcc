@@ -62,8 +62,8 @@
     - Criptografia simétrica e assimétrica
     - Criptografia pós-quântica
 - ML-KEM
-    - Reticulados
-    - SVP e LWE
+    - Paradigma KEM/DEM
+    - Conceitos fundamentais
     - Especificação
     - Segurança
 - Códigos Corretores de Erro
@@ -204,9 +204,11 @@ Até o momento não foi desenvolvido um algoritmo clássico\footnote{Isso é, n�
 
 %% https://doi.org/10.1007/978-981-97-4799-3_10 deve ser uma boa referência para a dificuldade, mas não consegui acesso
 
-O conceito apresentado por Hellman e Diffie foi revolucionário para a criptografia por se apoiar numa construção matemática sutil e não num conjunto de transformações complicadas mas reversíveis. Esse conceito foi futuramente expandido na ideia de algoritmo assimétrico, ou algoritmo de encriptação de chave pública (PKE): ao invés de se utilizar um algoritmo que encripta e decripta mensagens com uma mesma chave, projeta-se um esquema tal que Alice possa encriptar uma mensagem com uma chave, denominada \textbf{chave pública}, e então Beto possa decriptar a mensagem com outra chave diferente, denominada \textbf{chave secreta}. A segurança do esquema se dá pelo fato de que extrair a chave secreta ou a mensagem a partir de parâmetros públicos, da chave pública e da mensagem encriptada é tão difícil quanto resolver um problema considerado intratável.
+O conceito apresentado por Hellman e Diffie foi revolucionário para a criptografia por se apoiar numa construção matemática sutil e não num conjunto de transformações complicadas mas reversíveis. Esse conceito foi futuramente expandido na ideia de algoritmo assimétrico, ou algoritmo de encriptação de chave pública (PKE): ao invés de se utilizar um algoritmo que encripta e decripta mensagens com uma mesma chave, projeta-se um esquema tal que Alice possa encriptar uma mensagem com uma chave, denominada \textbf{chave pública}, e então Beto possa decriptar a mensagem com outra chave diferente, denominada \textbf{chave secreta}.
 
-Essa inovação é especialmente evidente quando se considera que uma pequena adaptação nos esquemas simétricos não seria suficiente para uma construção desse tipo: o maquinário de embaralhamento e substituição presente nos esquemas simétricos só funciona pois o próprio algoritmo de encriptação, quando invertido e provido da mesma chave, desfaz todas as transformações realizadas sobre a mensagem, resultando no algoritmo de decriptação. Tendo em vista que essas transformações são fortemente dependentes da chave, é praticamente impossível construir um esquema que reverta as transformações somente através de uma chave diferente\footnote{Uma família de esquemas desse tipo foi apresentado por Rijmen e Preneel em 1997 \cite{rijmen1997} utilizando a ideia de esconder uma \textit{trapdoor} no mecanismo de substituições de uma cifra de bloco. Essa construção foi posteriormente quebrada por Wu et. al., em 1998 \cite{wu1998} e ideia foi, até o presente, abandonada.}.
+A segurança do esquema se dá pelo fato de que extrair a chave secreta ou a mensagem a partir de parâmetros públicos, da chave pública e da mensagem encriptada é tão difícil quanto resolver um problema considerado intratável. A presunção de que o problema em questão é de fato intratável é chamada \textbf{hipótese de segurança} do esquema.
+
+Essa inovação é especialmente evidente quando se considera que uma pequena adaptação nos esquemas simétricos não seria suficiente para uma construção desse tipo: o maquinário de embaralhamento e substituição presente nos esquemas simétricos só funciona pois o próprio algoritmo de encriptação, quando invertido e provido da mesma chave, desfaz todas as transformações realizadas sobre a mensagem, resultando no algoritmo de decriptação. Tendo em vista que essas transformações são fortemente dependentes da chave, é praticamente impossível construir um esquema que reverta as transformações somente através de uma chave diferente.\footnote{Uma família de esquemas desse tipo foi apresentado por Rijmen e Preneel em 1997 \cite{rijmen1997} utilizando a ideia de esconder uma \textit{trapdoor} no mecanismo de substituições de uma cifra de bloco. Essa construção foi posteriormente quebrada por Wu et. al., em 1998 \cite{wu1998} e ideia foi, até o presente, abandonada.}
 
 Formalmente, dado um alfabeto $\mathcal{A}$ e um par de chaves pública e privada $k_p$ e $k_s$\footnote{Segundo a notação padrão, $k_p$ e $k_s$ como em "public key" e "secret key"}, dizemos que uma função inversível $f_{k_s}:\mathcal{A} \longrightarrow \mathcal{A}$ é um algoritmo  de encriptação \textbf{assimétrico} quando existe uma função $g_{k_p}:\mathcal{A} \longrightarrow \mathcal{A}$ tal que $g_{k_p} = f_{k_s}^{-1}$.
 
@@ -253,13 +255,15 @@ Outros esquemas de criptografia assimétrica e seus respectivos problemas estão
 
 %% Tabela com esquemas clássicos e seus respectivos problemas
 
+Junto do AES, o RSA e uma variação da troca de chaves Diffie-Hellman chamada Diffie-Hellman sobre curvas elípticas (ECDH) formam a espinha dorsal da segurança digital e a segurança de boa parte dos sistemas modernos de comunicação dependem fundamentalmente da solidez desses algoritmos.
+
 \subsection{Criptografia pós-quântica}
 
-O mundo da criptografia foi colocado em crise quando Peter Shor publicou em (-) algoritmos para computadores quânticos que resolvem o problema da fatoração dos primos e o problema do logaritmo discreto em tempo polinomial. Dado esse cenário, a existência de um computador quântico praticável significaria uma vulnerabilidade fundamental na vasta maioria dos sistemas de segurança da informação em uso até aquele momento.
+O mundo da criptografia foi colocado em crise quando Peter Shor publicou em 1999 algoritmos para computadores quânticos que resolvem o problema da fatoração dos primos e o problema do logaritmo discreto em tempo polinomial \cite{shor1999}. Dado esse cenário, a existência de um computador quântico praticável significaria uma vulnerabilidade fundamental na vasta maioria dos sistemas de segurança da informação em uso até aquele momento.
 
 A partir dessa noção, iniciou-se uma busca por algoritmos de criptografia assimétricos que se baseiem em problemas computacionais para os quais não exista algoritmo quântico de tempo polinomial, ou, em outras palavras, esquemas que sejam resistentes contra ataques de computadores quânticos. A área de pesquisa que busca projetar e implementar esses esquemas é chamada criptografia pós-quântica.
 
-Em 2016, o NIST organizou um processo seletivo público visando selecionar algoritmos pós-quânticos de encriptação e assinatura, o qual teve um total de 84 submissões. Após três turnos de análise e ponderação, quatro algoritmos foram selecionados em 2022: CRYSTALS-Kyber, um algoritmo assimétrico de encriptação, e os algoritmos de assinatura CRYSTALS-Dilithium, SPHINCS+ e FALCON. Em 2024, os algoritmos CRYSTALS-Kyber, CRYSTALS-Dilithium e SPHINCS+ foram padronizados como ML-KEM, ML-DSA e SLH-DSA. Um quarto turno de análise foi realizado e, em 2025, o HQC, outro algoritmo assimétrico de encriptação, foi selecionado. Tanto o HQC quanto o FALCON ainda não foram padronizados.
+Em 2016, o NIST organizou um processo seletivo público visando selecionar algoritmos pós-quânticos de encriptação e assinatura, o qual teve um total de 84 submissões. Após três turnos de análise e ponderação, quatro algoritmos foram selecionados em 2022: CRYSTALS-Kyber, CRYSTALS-Dilithium, SPHINCS+ e FALCON. Todos exceto o algoritmo FALCON foram padronizados em 2024. Um quarto turno de análise foi realizado e, em 2025, o HQC, outro algoritmo assimétrico de encriptação, foi selecionado, com padronização ainda pendente. Os algoritmos selecionados se encontram na Tabela \ref{nist_selecionados}.
 
 \begin{table}[h]
 \begin{tabular}{|c|c|c|c|}
@@ -272,11 +276,8 @@ FALCON & N/A & 2022 & Assinatura \\
 HQC & N/A & 2025 & Encriptação \\ \hline
 \end{tabular}
 \caption{Algoritmos selecionados pelo NIST para padronização e recomendação de uso.}
+\label{nist_selecionados}
 \end{table}
-
-(dados em relação a adoção de esquemas pós quânticos?)
-
-O esquema pós-quântico mais amplamente estudado e utilizado até o momento é o ML-KEM, que será o principal objeto de estudo neste trabalho.
 
 \begin{comment}
 
@@ -299,6 +300,13 @@ Nossa pesquisa se concentra na aplicação de códigos corretores de erros a esq
 \end{comment}
 
 \section{ML-KEM}
+
+O esquema pós-quântico mais amplamente estudado e implementado até o momento é o ML-KEM (originalmente Kyber), que será o principal objeto de estudo neste trabalho. O ML-KEM é um protocolo de troca de chaves (ou, mais especificamente, um KEM, conforme veremos adiante) cujo núcleo é um esquema de encriptação assimétrico. A presunção de 
+
+\subsection{Paradigma KEM/DEM}
+\subsection{Conceitos fundamentais}
+\subsection{Especificação}
+\subsection{Segurança}
 
 
 \section{Códigos Corretores de Erro}
