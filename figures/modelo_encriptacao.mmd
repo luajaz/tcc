@@ -1,0 +1,10 @@
+---
+config:
+  layout: grid
+---
+flowchart LR
+    A([Alice])@{shape:stadium, row: 1, column: 1} --> E[Encriptação]@{row: 2, column: 1}
+    E --> C[/Canal inseguro/]@{row: 2, column: 2}
+    C --> D[Decriptação]@{row: 2, column: 3}
+    D --> B(Beto)@{row: 1, column: 3}
+    O(Oscar)@{row: 4, column: 2} <--ilegível--> C

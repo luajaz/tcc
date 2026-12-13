@@ -1,0 +1,328 @@
+\documentclass{article}
+
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{tikz}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage[brazil]{babel}
+\usepackage{makecell}
+\graphicspath{ {./figures/} }
+\usepackage{mermaid}
+\usepackage{comment}
+
+%% \cupdot
+\usepackage{MnSymbol}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{1,1,1}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+
+\lstset{style=mystyle}
+
+\title{\textbf{Minal Codes: compressão para esquemas criptográficos baseados em reticulados} \\ Minal Codes: compression on lattice based cryptography schemes}
+\author{Luã Jaz Ramos Apostólico (IME-USP) \\ Orientador: Prof. Dr. Thales Paiva (EP-USP)}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\pagebreak
+
+\begin{comment}
+
+- Introdução
+    - O que é criptografia
+    - Criptografia simétrica e assimétrica
+    - Criptografia pós-quântica
+- ML-KEM
+    - Reticulados
+    - SVP e LWE
+    - Especificação
+    - Segurança
+- Códigos Corretores de Erro
+    - Motivação
+    - Códigos lineares
+- Minal Codes
+    - Motivação
+    - Definição
+- Além dos Minal Codes 
+
+
+TODO:
+Arrumar formatação dos problemas base (RSA, DH, ...)
+Comparação entre ECC, RSA, aes-256-gcm, ML-KEM
+Tabela com esquemas clássicos e seus respectivos problemas
+
+\end{comment}
+
+\section{Introdução}
+Poucos aspectos da sociedade moderna são tão importantes para o seu funcionamento quanto a comunicação digital. Estatísticas recentes \cite{itu2026individuosbrasil, itu2026individuosmundo, itu2026casasbrasil} mostram o aumento consistente do acesso à Internet e do número de domicílios com acesso a um computador e à internet da população mundial e brasileira, conforme ilustram Figuras \ref{fig:itu2026individuosbrasil}, \ref{fig:itu2026individuosmundo} e \ref{fig:itu2026casasbrasil}. Além disso, a comunicação digital é fundamental para sistemas bancários e financeiros, especialmente com o advento do \textit{Internet Banking} e do \textit{E-Finance} (\cite{keskar2018}, \cite{dandapani2008}), médicos \cite{habibzadeh2020}, militares \cite{bhardwaj2020} \cite{gomes2024}, industriais \cite{li2017}, entre outros. Dispositivos com acesso à internet são amplamente integrados diretamente nesses sistemas, como sensores e monitores englobados na categoria de Internet das Coisas (IoT) \textbf{(CITAÇÕES IOT)}.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{/home/luajaz/code/tcc/texto/data/individuos_brasil.png}
+    \caption{Indivíduos que usaram a internet no Brasil, segundo o ITU (\textit{International Telecommunication Union}) \cite{itu2026individuosbrasil}. Confecção própria.}
+    \label{fig:itu2026individuosbrasil}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{/home/luajaz/code/tcc/texto/data/individuos_mundo.png}
+    \caption{Indivíduos que usaram a internet no Mundo, segundo o ITU \cite{itu2026individuosmundo}. Confecção própria.}
+    \label{fig:itu2026individuosmundo}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{/home/luajaz/code/tcc/texto/data/casas_brasil.png}
+    \caption{Domicílios com acesso à internet no Brasil, segundo o ITU \cite{itu2026casasbrasil}. Confecção própria.}
+    \label{fig:itu2026casasbrasil}
+\end{figure}
+
+Parte da operação desses sistemas inclui a comunicação de informações sigilosas como dados de contas correntes e transações, históricos médicos e informações sobre projetos e planos estratégicos militares ou industriais, além da comunicação geral entre indivíduos participantes nessas áreas, seja no nível de gestão e análise ou dos próprios profissionais de linha de frente. Uma vez que a Internet é amplamente implementada nesses contextos, pode-se afirmar que a segurança da informação é um aspecto vital não só da tecnologia da comunicação, mas das estruturas da sociedade contemporânea em geral.
+
+Para modelar a comunicação entre duas partes, usamos o seguinte modelo, conforme ilustrado na Figura \ref{modelo_canal}: uma parte, que denominamos Alice, pretende se comunicar com outra, que denominamos Beto, por uma linha de comunicação potencialmente insegura, a qual um terceiro mal-intencionado, que denominamos Oscar, tenha acesso. Nesse cenário, surgem diversas preocupações importantes.
+
+\begin{figure}[h!]
+    \begin{mermaid}
+---
+config:
+    layout: grid
+---
+flowchart LR
+    A([Alice])@{row: 1, column: 1} --> C[/Canal inseguro/]@{row: 1, column: 2}
+    C --> B([Beto])@{row: 1, column: 3}
+    O([Oscar])@{row: 2, column: 2} <--> C
+\end{mermaid}
+    \caption{Modelo de comunicação sobre canal inseguro. Confecção própria.}
+    \label{modelo_canal}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Autenticação do destino}: Como esconder informações sigilosas de maneira que Alice possa se comunicar com Beto sem que Oscar obtenha a informação?
+    \item \textbf{Integridade da informação}: Como evitar que Oscar intercepte a mensagem de Alice e a altere antes de chegar em Beto?
+    \item \textbf{Autenticação da origem}: como evitar que Oscar envie uma informação para Beto se passando por Alice? \cite{terada2008}
+\end{itemize}
+
+Estes problemas podem ser atacados efetivamente com recursos da área da segurança da informação chamada criptografia.
+
+\subsection{O que é criptografia?}
+
+Criptografia é a área da segurança da informação que visa o projeto e implementação de algoritmos que permitam a comunicação segura entre duas ou mais partes por meio de um canal potencialmente inseguro. Os algoritmos que atacam os problemas de integridade da informação e autenticação da origem são chamados de \textbf{algoritmos de assinatura}, enquanto os que atacam o problema da autenticação do destino são chamados de \textbf{algoritmos de encriptação}, que serão o escopo deste trabalho.
+
+Um algoritmo de encriptação essencialmente esconde a informação de Alice, processo chamado de \textbf{encriptação}, de maneira que ela seja ilegível para Oscar, mas que possa ser revertida por Beto por meio de uma chave secreta, processo chamado de \textbf{decriptação}. Esse modelo é ilustrado na Figura \ref{modelo_enc}.
+
+\begin{figure}[h!]
+    \begin{mermaid}
+---
+config:
+  layout: grid
+---
+flowchart LR
+    A([Alice])@{row: 1, column: 1} --> E[Encriptação]@{row: 2, column: 1}
+    E --> C[/Canal inseguro/]@{row: 2, column: 2}
+    C --> D[Decriptação]@{row: 2, column: 3}
+    D --> B([Beto])@{row: 1, column: 3}
+    O([Oscar])@{row: 4, column: 2} <--ilegível--> C
+\end{mermaid}
+    \caption{Modelo de encriptação. Confecção própria.}
+    \label{modelo_enc}
+\end{figure}
+
+Formalmente, dado um alfabeto $\mathcal{A}$ e uma chave $k$, um algoritmo de encriptação é uma função inversível $f_k:\mathcal{A} \longrightarrow \mathcal{A}$ que mapeia uma mensagem legível $x$ em uma ilegível $y$. Dessa maneira, o processo de encriptação pode ser escrito como $f_k(x) = y$ e o de decriptação como $f_k^{-1}(y) = x$.
+
+\subsection{Criptografia simétrica}
+
+Dizemos que um algoritmo de encriptação é \textbf{simétrico} quando existe uma função $g_k:\mathcal{A} \longrightarrow \mathcal{A}$ tal que $f_k^{-1} = g_k$. Ou seja, quando a função de decriptação utiliza a mesma chave que a função de encriptação. Esse é o método mais imediato de criptografia e, como veremos abaixo, o mais eficiente.
+
+Dentre os algoritmos simétricos de encriptação, o que mais se destaca é o AES \cite{nist_aes}, estabelecido pelo NIST (National Institute of Standards and Technology), órgão regulatório estadunidense, em 2001 com o FIPS 197. O AES é uma cifra de bloco (\textit{block cypher}), ou seja, trata sua entrada como um bloco binário sobre o qual realiza suas transformações. Seu funcionamento se baseia num princípio chamado rede de substituição-permutação (\textit{substitution-permutation network}), onde os bits da entrada são embaralhados e substituídos de maneira reversível e fortemente dependente da chave.
+
+Apesar da grande eficiência e segurança contra ataques de alguns algoritmos simétricos, esse tipo de algoritmo apresenta um problema importante: para estabelecer a comunicação segura, Alice e Beto precisam ambos ter a mesma chave. Uma vez que supomos que a comunicação entre Alice e Beto não é segura, acordar uma mesma chave pode ser impossível, já que Oscar, tendo interceptado a chave, pode decriptar toda mensagem de Alice da mesma forma que Beto. Esse problema é denominado \textbf{problema da distribuição das chaves}.
+
+\subsection{Criptografia assimétrica}
+
+A primeira contribuição de grande relevância a atacar o problema da distribuição das chaves foi a publicação por Whitfield Diffie e Martin Hellman em 1976 de um algoritmo que possibilita que duas partes estabeleçam uma chave em comum de forma segura sem nenhum contato prévio. Esse algoritmo, que está especificado a seguir, ficou conhecido como \textbf{troca de chaves Diffie-Hellman}.
+
+\textbf{Algoritmo Diffie-Hellman:}
+
+Primeiramente, Alice e Beto combinam dois naturais não-negativos $g$ e $p$, sendo $p$ um primo longo e $g<p$ gerador de $\mathbb{Z}^{*}_p$. Esses são parâmetros públicos cujo conhecimento não é uma vulnerabilidade.
+
+\begin{enumerate}
+    \item Alice escolhe um aleatório $S_A \le p-2$;
+    \item Beto escolhe um aleatório $S_B \le p-2$;
+    \item Alice calcula $t_A = g^{S_A} \text{ mod }p$ e o envia a Beto;
+    \item Beto calcula $t_B = g^{S_B} \text{ mod }p$ e o envia a Alice;
+    \item Alice calcula $(t_B)^{S_A} \text{ mod }p = K_{AB}$;
+    \item Beto calcula $(t_A)^{S_B} \text{ mod }p = K_{BA}$;
+\end{enumerate}
+
+Como $g$ é gerador de $\mathbb{Z}^{*}_p$,
+
+$$(t_B)^{S_A} = [g^{S_B}]^{S_A} = g^{S_B S_A}\quad (\text{mod }p)$$
+e
+$$(t_A)^{S_B} = [g^{S_A}]^{S_B} = g^{S_A S_B}\quad (\text{mod }p)$$
+ou seja, $K_{AB} = K_{BA}$. Dessa maneira, uma chave foi estabelecida entre Alice e Beto e ela pode ser utilizada em um esquema simétrico para garantir a comunicação segura.
+
+Um atacante Oscar que intercepte a comunicação terá conhecimento dos parâmetros públicos $p$ e $g$ e das quantidades $t_A$ e $t_B$. Para quebrar o esquema, ou seja, obter a chave $K_{AB} = (t_B)^{S_A} = (t_A)^{S_B}\ (\text{mod }p)$, Oscar precisaria encontrar as quantidades $S_A$ e $S_B$ tais que
+$$t_A = g^{S_A} \text{ mod }p$$
+e 
+$$t_B = g^{S_B} \text{ mod }p.$$
+Esse problema computacional é conhecido como \textbf{problema do logaritmo discreto}:
+
+\textbf{Problema do logaritmo discreto:}
+
+Dados $x$, $z$, e $n$, encontrar $y$ tal que $x^y = z \text{ mod }n$
+
+Até o momento não foi desenvolvido um algoritmo clássico\footnote{Isso é, não quântico.} que resolva o problema do logaritmo discreto em tempo polinomial. Ou seja, quebrar o esquema é tão difícil quanto resolver o problema do logaritmo discreto, que é amplamente considerado intratável.
+
+%% https://doi.org/10.1007/978-981-97-4799-3_10 deve ser uma boa referência para a dificuldade, mas não consegui acesso
+
+O conceito apresentado por Hellman e Diffie foi revolucionário para a criptografia por se apoiar numa construção matemática sutil e não num conjunto de transformações complicadas mas reversíveis. Esse conceito foi futuramente expandido na ideia de algoritmo assimétrico, ou algoritmo de encriptação de chave pública (PKE): ao invés de se utilizar um algoritmo que encripta e decripta mensagens com uma mesma chave, projeta-se um esquema tal que Alice possa encriptar uma mensagem com uma chave, denominada \textbf{chave pública}, e então Beto possa decriptar a mensagem com outra chave diferente, denominada \textbf{chave secreta}. A segurança do esquema se dá pelo fato de que extrair a chave secreta ou a mensagem a partir de parâmetros públicos, da chave pública e da mensagem encriptada é tão difícil quanto resolver um problema considerado intratável.
+
+Essa inovação é especialmente evidente quando se considera que uma pequena adaptação nos esquemas simétricos não seria suficiente para uma construção desse tipo: o maquinário de embaralhamento e substituição presente nos esquemas simétricos só funciona pois o próprio algoritmo de encriptação, quando invertido e provido da mesma chave, desfaz todas as transformações realizadas sobre a mensagem, resultando no algoritmo de decriptação. Tendo em vista que essas transformações são fortemente dependentes da chave, é praticamente impossível construir um esquema que reverta as transformações somente através de uma chave diferente\footnote{Uma família de esquemas desse tipo foi apresentado por Rijmen e Preneel em 1997 \cite{rijmen1997} utilizando a ideia de esconder uma \textit{trapdoor} no mecanismo de substituições de uma cifra de bloco. Essa construção foi posteriormente quebrada por Wu et. al., em 1998 \cite{wu1998} e ideia foi, até o presente, abandonada.}.
+
+Formalmente, dado um alfabeto $\mathcal{A}$ e um par de chaves pública e privada $k_p$ e $k_s$\footnote{Segundo a notação padrão, $k_p$ e $k_s$ como em "public key" e "secret key"}, dizemos que uma função inversível $f_{k_s}:\mathcal{A} \longrightarrow \mathcal{A}$ é um algoritmo  de encriptação \textbf{assimétrico} quando existe uma função $g_{k_p}:\mathcal{A} \longrightarrow \mathcal{A}$ tal que $g_{k_p} = f_{k_s}^{-1}$.
+
+Em geral esquemas assimétricos são muito inferiores a esquemas simétricos em quesito de desempenho e, por esse motivo, seu uso é reservado ao estabelecimento de uma chave comum entre duas partes, enquanto a comunicação de mensagens em si é feita por um algoritmo simétrico como o AES.
+
+O esquema de encriptação assimétrico mais importante, tanto na perspectiva história quanto no cenário atual da comunicação digital, é o RSA, proposto por Ron Rivest, Adi Shamir e Leonard Adleman em 1977 \cite{rsa1977}:
+
+\textbf{Algoritmo RSA:}
+
+\begin{enumerate}
+    \item Estabelecimento de parâmetros e geração de chaves: \begin{itemize}
+        \item Beto escolhe dois primos longos $q$ e $r$ e calcula as quantidades $n=p \cdot q$ e $\Phi(n) = (p-1)(q-1)$;
+        \item Beto escolhe um inteiro $s$ (a chave secreta) e calcula $p$ (a chave pública) tal que $p \cdot s = 1 \text{ mod }n$;
+        \item Beto envia para Alice o parâmetro público $n$ e a chave pública $p$;
+        \item Beto apaga os valores $p$, $q$ e $\Phi(n)$, pois esses não serão mais utilizados e, se vazados, comprometem a segurança do esquema.
+    \end{itemize}
+    \item Encriptação: \begin{itemize}
+        \item Seja $x \in \mathbb{Z}_{n}$ a mensagem que Alice deseja transmitir a Beto;
+        \item Alice calcula $y = x^p \text{ mod }n$ e envia a Beto.
+    \end{itemize}
+    \item Decriptação: \begin{itemize}
+        \item Beto recebe $y$ e calcula $x' = y^s \text{ mod }n$.
+    \end{itemize}
+\end{enumerate}
+
+De fato, é possível provar pelo Teorema de Euler que $$x' = y^s = (x^p)^s = x^{ps} = x \quad \text{ mod }n$$
+(cf. Terada 2008, p. 133, sessão 4.3.8)
+
+Esse esquema se baseia em dois problemas: o problema da fatoração dos primos e o então nomeado problema RSA.
+
+\textbf{Problema da fatoração dos primos:}
+
+Sejam $p$ e $q$ números primos longos. Dado $n=p \cdot q$, encontre $p$ e $q$.
+
+\textbf{Problema RSA:}
+
+Dado um primo $p$, $y$ e $n$, encontrar $x$ tal que $y = x^p \text{ mod }n$.
+
+De fato, se Oscar intercepta o parâmetro público $n$ e a mensagem encriptada $y$, calcular a mensagem original $x$ tal que $y = x^p \text{ mod }n$ é o problema RSA. Outra maneira de quebrar o esquema é calcular $\Phi(n) = (p-1)(q-1)$ e obter a chave secreta $s$ tal que $p \cdot s = 1 \text{ mod }n$, mas é possível recuperar $p$ e $q$ a partir de $\Phi(n)$ e $n$ (cf. Terada 2008, p. 134, sessão 4.3.10), então fazer isso é tão difícil quanto fatorar $n$ em $p$ e $q$.
+
+O problema da fatoração dos primos é considerado intratável, assim como o problema do logaritmo discreto, e os melhores algoritmos para resolução do problema RSA incluem a fatoração de $n$. Ou seja, se $p$ e $q$ são grandes o suficiente e $n = p \cdot q$, ambos problemas são considerados intratáveis.
+
+Outros esquemas de criptografia assimétrica e seus respectivos problemas estão destacados na Tabela (-).
+
+%% Tabela com esquemas clássicos e seus respectivos problemas
+
+\subsection{Criptografia pós-quântica}
+
+O mundo da criptografia foi colocado em crise quando Peter Shor publicou em (-) algoritmos para computadores quânticos que resolvem o problema da fatoração dos primos e o problema do logaritmo discreto em tempo polinomial. Dado esse cenário, a existência de um computador quântico praticável significaria uma vulnerabilidade fundamental na vasta maioria dos sistemas de segurança da informação em uso até aquele momento.
+
+A partir dessa noção, iniciou-se uma busca por algoritmos de criptografia assimétricos que se baseiem em problemas computacionais para os quais não exista algoritmo quântico de tempo polinomial, ou, em outras palavras, esquemas que sejam resistentes contra ataques de computadores quânticos. A área de pesquisa que busca projetar e implementar esses esquemas é chamada criptografia pós-quântica.
+
+Em 2016, o NIST organizou um processo seletivo público visando selecionar algoritmos pós-quânticos de encriptação e assinatura, o qual teve um total de 84 submissões. Após três turnos de análise e ponderação, quatro algoritmos foram selecionados em 2022: CRYSTALS-Kyber, um algoritmo assimétrico de encriptação, e os algoritmos de assinatura CRYSTALS-Dilithium, SPHINCS+ e FALCON. Em 2024, os algoritmos CRYSTALS-Kyber, CRYSTALS-Dilithium e SPHINCS+ foram padronizados como ML-KEM, ML-DSA e SLH-DSA. Um quarto turno de análise foi realizado e, em 2025, o HQC, outro algoritmo assimétrico de encriptação, foi selecionado. Tanto o HQC quanto o FALCON ainda não foram padronizados.
+
+\begin{table}[h]
+\begin{tabular}{|c|c|c|c|}
+\hline
+Nome original & Nome padronizado & Ano de selação & Tipo \\ \hline
+CRYSTALS-Kyber & ML-KEM & 2022 & Encriptação \\
+CRYSTALS-Dilithium & ML-DSA & 2022 & Assinatura \\
+SPHINCS+ & SLH-DSA & 2022 & Assinatura \\
+FALCON & N/A & 2022 & Assinatura \\
+HQC & N/A & 2025 & Encriptação \\ \hline
+\end{tabular}
+\caption{Algoritmos selecionados pelo NIST para padronização e recomendação de uso.}
+\end{table}
+
+(dados em relação a adoção de esquemas pós quânticos?)
+
+O esquema pós-quântico mais amplamente estudado e utilizado até o momento é o ML-KEM, que será o principal objeto de estudo neste trabalho.
+
+\begin{comment}
+
+O paradigma clássico da criptografia estabelece dois tipos de algoritmos criptográficos: os algoritmos simétricos, em que uma única chave é utilizada para se encriptar a mensagem e para decriptá-la, e os algoritmos assimétricos, em que uma chave pública é utilizada para a encriptação e uma chave secreta diferente é usada para a decriptação, ou vice e versa no caso de algoritmos de assinatura. Os algoritmos simétricos são, em geral, construídos a partir de uma combinação não-linear e reversível dos bits da mensagem de maneira fortemente dependente da chave, enquanto os algoritmos assimétricos, em geral, se baseiam em problemas de teoria dos números computacionalmente difíceis, ou seja, são construídos de forma que quebrar esses esquemas é tão difícil quanto resolver estes problemas.
+
+Em 1999, Peter Shor publicou \cite{shor1999} algoritmos quânticos que resolvem em tempo polinomial os problemas da fatoração e do logaritmo discreto, os dois problemas de teoria dos números mais utilizados na criptografia clássica, o que colocou o paradigma da criptografia clássica em crise com os primeiros desenvolvimentos sérios em direção a um computador quântico praticável. Isso motivou a busca por algoritmos baseados em outros problemas que poderiam ser seguros até mesmo contra ataques de computadores quânticos, encabeçada pelo NIST com seu processo de padronização. A área de pesquisa que se preocupa com esses algoritmos é chamada criptografia pós-quântica.
+
+Os principais algoritmos pós-quânticos desenvolvidos até então podem ser divididos nos seguintes tipos:
+
+\begin{itemize}
+    \item \textbf{esquemas baseados em reticulados} como o ML-KEM, o ML-DSA e o Falcon, que se apoiam em diferentes problemas relacionados a reticulados;
+    \item \textbf{esquemas baseados em códigos corretores de erros} como o HQC, o BIKE e o McEliece, que se apoiam em diferentes problemas relacionados a códigos corretores de erros;
+    \item \textbf{esquemas baseados em hashes} como o SPHINCS$^+$, cujo problema correspondente é obter a pré-imagem da função hash utilizada;
+    \item \textbf{esquemas baseados em isogenias} como o CSIDH e o SQIsign, cujo problema correspondente é obter uma isogenia entre duas curvas supersingulares com o mesmo número de pontos;
+    \item \textbf{esquemas baseados em sistemas multivariados} como o UOV, cujo problema correspondente é resolver um sistema de polinômios multivariados.
+\end{itemize}
+
+Nossa pesquisa se concentra na aplicação de códigos corretores de erros a esquemas pós-quânticos, seja para o problema difícil no qual o esquema se baseia ou como forma de compressão para a mensagem cifrada e a chave pública.
+
+\end{comment}
+
+\section{ML-KEM}
+
+
+\section{Códigos Corretores de Erro}
+
+\begin{comment}
+
+Os códigos corretores de erro realizam uma expansão da mensagem, adicionando bits redundantes de forma que a mensagem transmitida possa ser recuperada pelo destinatário com alta probabilidade mesmo que um erro seja introduzido durante a transmissão, o que ocorre na forma da inversão de alguns de seus bits. A introdução do erro pode ser vista como a adição ($\text{mod }2$) de um vetor de erro ao vetor binário correspondente aos bits da mensagem.
+
+Os códigos corretores mais utilizados na criptografia são os chamados códigos lineares. Nesse caso, o processo de codificação de uma mensagem $m$ em sua forma codificada $c$ pode ser descrito através da multiplicação do vetor mensagem $m$ por uma matriz $G$, denominada matriz geradora:
+$$c = mG \quad \text{mod }2.$$
+
+De fato, isso significa que o conjunto de todas as mensagens codificadas possíveis formam um espaço vetorial e por isso dizemos que esse é um código linear. Ao mesmo tempo, o processo de checagem por erros também pode ser visto como uma série de verificações, o que também pode ser descrito de maneira matricial com uma matriz $H$, denominada matriz de verificação:
+$$Hc = 0 \quad \text{mod }2.$$
+
+Se não há erros, o resultado será o vetor nulo. Entretanto, se houverem erros detectáveis na mensagem, o resultado da multiplicação $Hc$ será um vetor não nulo $s$, que é chamado síndrome. Esse vetor consiste na combinação de todas as verificações realizadas em cada posição da mensagem recebida, e ele sintetiza toda a informação que o destinatário possui sobre o erro introduzido na mensagem. De fato, a síndrome não depende da mensagem codificada em específico, mas apenas do erro introduzido \cite{macwilliams_sloane1977}:
+$$H(c+e) = \underbrace{Hc}_{=0} + He = He = s.$$
+
+\end{comment}
+
+\section{Minal Codes}
+
+\section{Além dos Minal Codes}
+
+\bibliography{refs}
+\bibliographystyle{plain}
+
+\end{document}

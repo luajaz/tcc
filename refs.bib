@@ -1,0 +1,422 @@
+@ARTICLE{aguilar2018,
+  author={Aguilar-Melchor, Carlos and Blazy, Olivier and Deneuville, Jean-Christophe and Gaborit, Philippe and Zémor, Gilles},
+  journal={IEEE Transactions on Information Theory},
+  title={Efficient Encryption From Random Quasi-Cyclic Codes},
+  year={2018},
+  volume={64},
+  number={5},
+  pages={3927-3943},
+  keywords={Decoding;Encryption;Measurement;Public key;Encoding;Code-based cryptography;public-key encryption;post-quantum cryptography;provable security},
+  doi={10.1109/TIT.2018.2804444}
+}
+
+@Article{aguilar2024,
+  author={Aguilar-Melchor, Carlos and Aragon, Nicolas and Deneuville, Jean-Christophe and Gaborit, Philippe and Lacan, Jérôme and Zémor, Gilles},
+  title={Efficient error-correcting codes for the HQC post-quantum cryptosystem},
+  journal={Designs, Codes and Cryptography},
+  year={2024},
+  month={Dec},
+  day={01},
+  volume={92},
+  number={12},
+  pages={4511-4530},
+  abstract={The HQC post-quantum cryptosystem enables two parties to share noisy versions of a common secret binary string, and an error-correcting code is required to deal with the mismatch between both versions. This code is required to deal with binary symmetric channels with as large a transition parameter as possible, while guaranteeing, for cryptographic reasons, a decoding error probability of provably not more than 2-128. This requirement is non-standard for digital communications, and modern coding techniques are not amenable to this setting. This paper explains how this issue is addressed in the last version of HQC: precisely, we introduce a coding scheme that consists of concatenating a Reed--Solomon code with the tensor product of a Reed--Muller code and a repetition code. We analyze its behavior in detail and show that it significantly improves upon the previous proposition for HQC, which consisted of tensoring a BCH and a repetition code. As additional results, we also provide a better approximation of the weight distribution for HQC error vectors, and we remark that the size of the exchanged secret in HQC can be reduced to match the protocol security which also significantly improves performance.},
+  issn={1573-7586},
+  doi={10.1007/s10623-024-01507-6},
+  url={https://doi.org/10.1007/s10623-024-01507-6}
+}
+
+@InProceedings{baldi2025,
+  author={Baldi, Marco and Bitzer, Sebastian and Lilla, Nicholas and Santini, Paolo},
+  editor={Weger, Violetta and Deneuville, Jean-Christophe and Horlemann, Anna-Lena},
+  title={HQC Beyond the BSC: Towards Error Structure-Aware Decoding},
+  booktitle={Code-Based Cryptography},
+  year={2025},
+  publisher={Springer Nature Switzerland},
+  address={Cham},
+  pages={1--24},
+  abstract={In Hamming Quasi-Cyclic (HQC), one of the finalists in the NIST competition for the standardization of post-quantum cryptography, decryption relies on decoding a noisy codeword through a public error-correcting code. The noise vector has a special form that depends on the secret key (a pair of sparse polynomials). However, the decoder, which is currently employed in HQC, is agnostic to the secret key, operating under the assumption that the error arises from a Binary Symmetric Channel (BSC). In this paper, we demonstrate that this special noise structure can instead be leveraged to develop more powerful decoding strategies.},
+  isbn={978-3-031-90229-1}
+}
+
+@article{becker2012,
+  title={Decoding random binary linear codes in $2^{n/20}$: How $1+1=0$ improves information set decoding},
+  DOI={10.1007/978-3-642-29011-4_31},
+  journal={Lecture Notes in Computer Science},
+  author={Becker, Anja and Joux, Antoine and May, Alexander and Meurer, Alexander},
+  year={2012},
+  pages={520-536}
+}
+
+@InProceedings{bitzer2026,
+  author={Bitzer, Sebastian and Deneuville, Jean-Christophe and Munisamy, Emma and Purtipli, Bharath and Ritterhoff, Stefan and Wachter-Zeh, Antonia},
+  editor={Daemen, Joan and Thomé, Emmanuel},
+  title={HQC Beyond the Standard: Ciphertext Compression and Refined DFR Analysis},
+  booktitle={Advances in Cryptology -- EUROCRYPT 2026},
+  year={2026},
+  publisher={Springer Nature Switzerland},
+  address={Cham},
+  pages={544--574},
+  abstract={Hamming Quasi-Cyclic (HQC), recently selected by NIST for standardization, does not employ ciphertext compression, unlike its lattice-based counterpart, Kyber. In lattice-based encryption, ciphertext compression is a standard post-processing step, typically implemented via coefficient-wise rounding. In contrast, analogous methods have not yet been explored in code-based cryptography. We address this gap by developing techniques to reduce ciphertext sizes in schemes defined over the Hamming metric, with a particular focus on HQC.},
+  isbn={978-3-032-25333-0}
+}
+
+@misc{bitzer2026_2,
+  author={Sebastian Bitzer and Bharath Purtipli and Antonia Wachter-Zeh},
+  title={Improved Codes and Decoders for {HQC}},
+  howpublished={Cryptology {ePrint} Archive, Paper 2026/656},
+  year={2026},
+  url={https://eprint.iacr.org/2026/656}
+}
+
+@ARTICLE{bmt1978,
+  author={Berlekamp, E. and McEliece, R. and van Tilborg, H.},
+  journal={IEEE Transactions on Information Theory},
+  title={On the inherent intractability of certain coding problems (Corresp.)},
+  year={1978},
+  volume={24},
+  number={3},
+  pages={384-386},
+  keywords={Vectors;Polynomials;Encoding;Linear codes;Decoding;NP-complete problem;Hamming weight;Codes;Rate-distortion;Minimization},
+  doi={10.1109/TIT.1978.1055873}
+}
+
+@inproceedings{hhk,
+  author={Hofheinz, Dennis and Hövelmanns, Kathrin and Kiltz, Eike},
+  title={A Modular Analysis of the Fujisaki-Okamoto Transformation},
+  year={2017},
+  isbn={978-3-319-70499-9},
+  publisher={Springer-Verlag},
+  address={Berlin, Heidelberg},
+  url={https://doi.org/10.1007/978-3-319-70500-2_12},
+  doi={10.1007/978-3-319-70500-2_12},
+  abstract={The Fujisaki-Okamoto (FO) transformation (CRYPTO 1999 and Journal of Cryptology 2013) turns any weakly secure public-key encryption scheme into a strongly (i.e., ) secure one in the random oracle model. Unfortunately, the FO analysis suffers from several drawbacks, such as a non-tight security reduction, and the need for a perfectly correct scheme. While several alternatives to the FO transformation have been proposed, they have stronger requirements, or do not obtain all desired properties. In this work, we provide a fine-grained and modular toolkit of transformations for turning weakly secure into strongly secure public-key encryption schemes. All of our transformations are robust against schemes with correctness errors, and their combination leads to several tradeoffs among tightness of the reduction, efficiency, and the required security level of the used encryption scheme. For instance, one variant of the FO transformation constructs an secure scheme from an secure one with a tight reduction and very small efficiency overhead. Another variant assumes only an secure scheme, but leads to an secure scheme with larger ciphertexts. We note that we also analyze our transformations in the quantum random oracle model, which yields security guarantees in a post-quantum setting.},
+  booktitle={Theory of Cryptography: 15th International Conference, TCC 2017, Baltimore, MD, USA, November 12-15, 2017, Proceedings, Part I},
+  pages={341--371},
+  numpages={31},
+  keywords={Public-Key Encryption, Fujisaki-Okamoto transformation, Tight reductions, Quantum Random Oracle Model},
+  location={Baltimore, USA}
+}
+
+@misc{hqc,
+  author={HQC team},
+  title={2025-08-22 Hamming Quasi-Ciclical specification},
+  year={2025},
+  howpublished={\url{https://pqc-hqc.org/doc/hqc_specifications_2025_08_22.pdf}}
+}
+
+@inproceedings{li2026,
+  author={Songlin Li and Hengchuan Zou and Shiyu Shen and Yifan Dong and Yunlei Zhao},
+  title={BW-KEM: Robust and Versatile MLWE-Based KEM with Barnes-Wall Lattices},
+  booktitle={Public-Key Cryptography -- PKC 2026: 29th IACR International Conference on Practice and Theory of Public-Key Cryptography},
+  series={Lecture Notes in Computer Science (LNCS)},
+  volume={16551},
+  pages={70--102},
+  year={2026},
+  publisher={Springer},
+  address={West Palm Beach, FL, USA},
+  month=may,
+  doi={10.1007/978-3-032-26731-3_3},
+  isbn={978-3-032-26731-3},
+  issn={1611-3349}
+}
+
+@misc{liu2026,
+  title={On the Maximum Toroidal Distance Code for Lattice-Based Public-Key Cryptography},
+  author={Shuiyin Liu and Amin Sakzad},
+  year={2026},
+  eprint={2601.08452},
+  archivePrefix={arXiv},
+  primaryClass={cs.CR},
+  url={https://arxiv.org/abs/2601.08452}
+}
+
+@book{macwilliams_sloane1977,
+  author={MacWilliams, Florence J. and Sloane, Neil J. A.},
+  title={{The Theory of Error-Correcting Codes}},
+  publisher={North-Holland Publishing Company},
+  year={1977},
+  address={Amsterdam},
+  note={Partes 1 e 2}
+}
+
+@inproceedings{may2011,
+  author={May, Alexander and Meurer, Alexander and Thomae, Enrico},
+  editor={Lee, Dong Hoon and Wang, Xiaoyun},
+  title={Decoding Random Linear Codes in $\mathcal{O}(2^{0.054n})$},
+  booktitle={Advances in Cryptology - ASIACRYPT 2011},
+  year={2011},
+  publisher={Springer Berlin Heidelberg},
+  address={Berlin, Heidelberg},
+  pages={107-124},
+  isbn={978-3-642-25385-0}
+}
+
+@article{may2015,
+  title={On computing nearest neighbors with applications to decoding of binary linear codes},
+  DOI={10.1007/978-3-662-46800-5_9},
+  journal={Lecture Notes in Computer Science},
+  author={May, Alexander and Ozerov, Ilya},
+  year={2015},
+  pages={203-228}
+}
+
+@misc{nist:call,
+  author={{National Institute of Standards and Technology}},
+  title={{Call for Proposals -- Post-Quantum Cryptography Standardization}},
+  year={2016},
+  howpublished={\url{https://csrc.nist.gov/Projects/post-quantum-cryptography/post-quantum-cryptography-standardization/Call-for-Proposals}},
+  note={Acesso em: jul. 2026}
+}
+
+@misc{nist:selected,
+  author={{National Institute of Standards and Technology}},
+  title={{Selected Algorithms -- Post-Quantum Cryptography Standardization}},
+  year={2017},
+  howpublished={\url{https://csrc.nist.gov/Projects/post-quantum-cryptography/selected-algorithms}},
+  note={Acesso em: jul. 2026}
+}
+
+@techreport{nist_mlkem,
+  author={{National Institute of Standards and Technology}},
+  title={{Module-Lattice-Based Key-Encapsulation Mechanism Standard}},
+  institution={National Institute of Standards and Technology},
+  number={FIPS 203},
+  year={2024},
+  month=aug,
+  doi={10.6028/NIST.FIPS.203},
+  url={https://doi.org/10.6028/NIST.FIPS.203},
+  type={Federal Information Processing Standards Publication}
+}
+
+@article{paiva2024,
+  author={Paiva, Thales B. and Simplicio Jr, Marcos A. and Hafiz, Syed Mahbub and Yildiz, Bahattin and Cominetti, Eduardo L. and Ogawa, Henrique S.},
+  title={{Tailorable Codes for Lattice-Based KEMs with Applications to Compact ML-KEM Instantiations}},
+  journal={IACR Transactions on Cryptographic Hardware and Embedded Systems},
+  volume={2025},
+  number={3},
+  pages={139--163},
+  year={2025},
+  month=jun,
+  doi={10.46586/tches.v2025.i3.139-163},
+  url={https://tches.iacr.org/index.php/TCHES/article/view/12213},
+  abstract={Compared to elliptic curve cryptography, a primary drawback of lattice-based schemes is the larger size of their public keys and ciphertexts. A common procedure for compressing these objects consists essentially of dropping some of their least significant bits. Albeit effective for compression, there is a limit to the number of bits to be dropped before we get a noticeable decryption failure rate (DFR), which is a security concern. To address this issue, this paper presents a family of error-correction codes that, by allowing an increased number of dropped bits while preserving a negligible DFR, can be used for both ciphertext and public-key compression in modern lattice-based schemes. To showcase the impact and practicality of our proposal, we use the highly optimized ML-KEM, a post-quantum lattice-based scheme recently standardized by NIST. We provide detailed procedures for tailoring our codes to ML-KEM's specific noise distributions, and show how to analyze the DFR without independence assumptions on the noise coefficients. Among our results, we achieve between 4% and 8% ciphertext compression for ML-KEM. Alternatively, we obtain 8% shorter public keys compared to the current standard. We also present isochronous implementations of the decoding procedure, achieving negligible performance impact in the full ML-KEM decapsulation even when considering optimized implementations for AVX2, Cortex-M4, and Cortex-A53.}
+}
+
+@ARTICLE{prange1962,
+  author={Prange, E.},
+  journal={IRE Transactions on Information Theory},
+  title={The use of information sets in decoding cyclic codes},
+  year={1962},
+  volume={8},
+  number={5},
+  pages={5-9},
+  keywords={Decoding;Galois fields;Classification algorithms;Laboratories;Hamming distance;Concrete;Hamming weight;Equations},
+  doi={10.1109/TIT.1962.1057777}
+}
+
+@article{sendrier2011,
+  title={Decoding one out of many},
+  DOI={10.1007/978-3-642-25405-5_4},
+  journal={Lecture Notes in Computer Science},
+  author={Sendrier, Nicolas},
+  year={2011},
+  pages={51--67}
+}
+
+@article{shor1999,
+  author={Shor, Peter W.},
+  title={{Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer}},
+  journal={SIAM Review},
+  volume={41},
+  number={2},
+  pages={303--332},
+  year={1999},
+  doi={10.1137/S0036144598347011},
+  url={https://doi.org/10.1137/S0036144598347011}
+}
+
+@article{stern1989,
+  title={A method for finding codewords of small weight},
+  DOI={10.1007/bfb0019850},
+  journal={Lecture Notes in Computer Science},
+  author={Stern, Jacques},
+  year={1989},
+  pages={106--113}
+}
+
+@book{terada2008,
+  author={Terada, R.},
+  title={{Segurança de dados: Criptografia em rede de computador}},
+  publisher={Editora Blucher},
+  year={2008},
+  isbn={9788521215400},
+  url={https://books.google.com.br/books?id=lIe6DwAAQBAJ}
+}
+
+@misc{wang2026,
+  author={Tianrui Wang and Qicheng Teng and Anyu Wang and Jun Zhang and Bo Pang and Chunhuan Zhao and Sihuang Hu and Xiaoyun Wang},
+  title={{HARE}: Compact {HQC} via Distance-Informed Erasure Decoding},
+  howpublished={Cryptology {ePrint} Archive, Paper 2026/544},
+  year={2026},
+  url={https://eprint.iacr.org/2026/544}
+}
+
+@misc{weger2025,
+  title={Information Set Decoding},
+  howpublished={\url{https://user.math.uzh.ch/weger/Encode_Lecture_Notes.pdf}},
+  author={Violetta Weger},
+  year={2025}
+}
+
+@misc{itu2026individuosbrasil,
+  author       = {{International Telecommunication Union}},
+  title        = {Individuals using the Internet, {Brazil}},
+  year         = {2026},
+  howpublished = {ITU DataHub},
+  note         = {Conjunto de dados. Acesso em: 9 dez. 2026},
+  url          = {https://datahub.itu.int/data/?e=BRA&i=11624&v=chart}
+}
+
+@misc{itu2026individuosmundo,
+  author       = {{International Telecommunication Union}},
+  title        = {Individuals using the Internet, {World}},
+  year         = {2026},
+  howpublished = {ITU DataHub},
+  note         = {Conjunto de dados. Acesso em: 9 dez. 2026},
+  url          = {https://datahub.itu.int/data/?e=701&i=11624&v=chart}
+}
+
+@misc{itu2026casasbrasil,
+  author       = {{International Telecommunication Union}},
+  title        = {Households with Internet access at home, {Brazil}},
+  year         = {2026},
+  howpublished = {ITU DataHub},
+  note         = {Conjunto de dados. Acesso em: 9 dez. 2026},
+  url          = {https://datahub.itu.int/data?e=BRA&i=12047&v=chart}
+}
+
+@ARTICLE{keskar2018,
+  title     = "Internet banking: a review (2002--2016)",
+  author    = "Keskar, Mugdha Y and Pandey, Neeraj",
+  journal   = "J. Internet Commer.",
+  publisher = "Informa UK Limited",
+  volume    =  17,
+  number    =  3,
+  pages     = "310--323",
+  abstract  = "This paper presents an exhaustive review of literature on the
+               current developments in internet banking. It provides an overview
+               of the changes as well as the ongoing research on internet
+               banking. To identify relevant works, research databases were
+               searched using 11 keywords. Only research papers on internet
+               banking published in the last 15 years (2002--2016) were
+               selected. The selected articles were further refined on the basis
+               of country of origin, journal type, and research methods used for
+               data analysis. Finally, 51 papers were selected on the basis of
+               specific inclusion criteria for further analysis. These papers
+               were grouped by research themes, and customer satisfaction with
+               internet banking was identified as the most common theme.",
+  month     =  jul,
+  year      =  2018
+}
+
+ @article{dandapani2008, title={E‐finance: status, innovations, resources and future challenges}, volume={34}, ISSN={0307-4358}, DOI={10.1108/03074350810872787}, abstractNote={Purpose. This purpose of this paper is to provide an overview of the status of e‐finance and discuss related issues and challenges. Provides data about growth of e‐finance in the last decade. Introduces advances and innovations in e‐finance and challenges facing the financial services and IT industries.Design/methodology/approach. The paper employs the archival method of reviewing related literature (theoretical, applied and empirical) and organizing and presenting the topics to provide an overview of e‐finance status.Findings. The major contributions and finding of this paper include all areas of e‐finance, application of technology to e‐finance, growth of the e‐finance in the financial services industry.Research limitations/implications. The paper provides areas of e‐finance that face many different challenges and calls for further research in a number of areas related to e‐finance technology and the interface of financial services and IT.Practical implications. The paper brings all scattered information and data about e‐finance under one umbrella that would make scholars and practitioners aware of advances in e‐finance and applications of innovations and new technology to financial services provided.Originality/value. The main value or contribution of this paper is bringing together most of available literature, advances, innovations, application of IT in the financial services industry and showing how organizations could benefit from such innovations. It also provides ideas to scholars for further research in this area.}, number={6}, journal={Managerial Finance}, publisher={Emerald Publishing}, author={Dandapani, Krishnan and Shahrokhi, Manuchehr}, year={2008}, month=may, pages={365–398}, language={en} }
+
+
+ @article{habibzadeh2020, title={A Survey of Healthcare Internet of Things (HIoT): A Clinical Perspective}, volume={7}, ISSN={2327-4662}, DOI={10.1109/JIOT.2019.2946359}, abstractNote={In combination with current sociological trends, the maturing development of Internet of Things devices is projected to revolutionize healthcare. A network of body-worn sensors, each with a unique ID, can collect health data, that is, orders-of-magnitude richer than what is available today from sporadic observations in clinical/hospital environments. When databased, analyzed, and compared against information from other individuals using data analytics, Healthcare Internet of Things data enables the personalization and modernization of care with radical improvements in outcomes and reductions in cost. In this article, we survey the existing and emerging technologies that can enable this vision for the future of healthcare, particularly, in the clinical practice of healthcare. Three main technology areas underlie the development of this field: 1) sensing, where there is an increased drive for miniaturization and power efficiency; 2) communications, where the enabling factors are ubiquitous connectivity, standardized protocols, and the wide availability of cloud infrastructure; and 3) data analytics and inference, where the availability of large amounts of data and computational resources is revolutionizing algorithms for individualizing inference and actions in health management. Throughout this article, we use a case study to concretely illustrate the impact of these trends. We conclude this article with a discussion of the emerging directions, open issues, and challenges.}, number={1}, journal={IEEE Internet of Things Journal}, author={Habibzadeh, Hadi and Dinesh, Karthik and Rajabi Shishvan, Omid and Boggio-Dandry, Andrew and Sharma, Gaurav and Soyata, Tolga}, year={2020}, month=jan, pages={53–71} }
+
+
+ @article{bhardwaj2020, title={5G for Military Communications}, volume={171}, ISSN={18770509}, DOI={10.1016/j.procs.2020.04.289}, journal={Procedia Computer Science}, author={Bhardwaj, Anshu}, year={2020}, pages={2665–2674}, language={en} }
+
+@ARTICLE{gomes2024,
+  title     = "Surveying emerging network approaches for military Command and
+               Control systems",
+  author    = "Gomes, Jo{ã}o Eduardo Costa and Ehlert, Ricardo Rodrigues and
+               Boesche, Rodrigo Murillo and Santosde Lima, Vinicius and
+               Stocchero, Jorgito Matiuzzi and Barone, Dante A C and Wickboldt,
+               Julianoaraujo and de Freitas, Edison Pignaton and dos Anjos,
+               Julio C S and de Araujo Fernandes, Ricardo Queiroz",
+  journal   = "ACM Comput. Surv.",
+  publisher = "Association for Computing Machinery (ACM)",
+  volume    =  56,
+  number    =  6,
+  pages     = "1--38",
+  abstract  = "This survey paper examines emerging network approaches for
+               military Command and Control (C2) systems. An extensive
+               literature review is provided along the text on network-centric
+               C2 systems. Also, it provides a comprehensive analysis of the
+               paradigm based on C2 concepts, mapping the significant
+               requirements of networked C2 systems to emerging approaches.
+               Likewise, the paper explores ways to simulate networked battle
+               scenarios realistically, leveraging the support of multi-agent
+               systems and network simulations. The article offers a trend
+               analysis of combining network approaches to design innovative
+               solutions and a promising usage of multi-agent systems for
+               realistic simulations. In conclusion, it discusses future
+               implementations emphasizing advanced networking solutions to
+               integrate different technologies and to drive technology
+               boundaries to improve the effectiveness of networked military C2
+               systems.",
+  month     =  jun,
+  year      =  2024,
+  language  = "en"
+}
+
+@article{li2017,
+  title={Industrial Internet: A Survey on the Enabling Technologies, Applications, and Challenges},
+  volume={19},
+  ISSN={1553-877X},
+  DOI={10.1109/COMST.2017.2691349},
+  number={3},
+  journal={IEEE Communications Surveys \& Tutorials},
+  author={Li, Jian-Qiang and Yu, F. Richard and Deng, Genqiang and Luo, Chengwen and Ming, Zhong and Yan, Qiao},
+  year={2017},
+  pages={1504-1526}
+}
+
+@book{nist_aes,
+  address={Washington, D.C.},
+  title={NIST FIPS 197-upd1: Advanced Encryption Standard (AES)},
+  url={https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.197-upd1.pdf}, DOI={10.6028/NIST.FIPS.197-upd1},
+  institution={National Institute of Standards and Technology (U.S.)}, 
+  author={National Institute of Standards and Technology (US)},
+  year={2023},
+  month=may,
+  language={en}
+}
+
+@inproceedings{wu1998,
+address={Berlin, Heidelberg},
+title={Cryptanalysis of Rijmen-Preneel Trapdoor Ciphers},
+ISBN={978-3-540-49649-6}, DOI={10.1007/3-540-49649-1_11},
+booktitle={Advances in Cryptology — ASIACRYPT’98},
+publisher={Springer},
+author={Wu, Hongjun and Bao, Feng and Deng, Robert H. and Ye, Qin -Zhong},
+editor={Ohta, Kazuo and Pei, Dingyi},
+year={1998},
+pages={126–132},
+language={en}
+}
+
+@inproceedings{rijmen1997,
+address={Berlin, Heidelberg},
+title={A family of trapdoor ciphers},
+ISBN={978-3-540-69243-0},
+DOI={10.1007/BFb0052342},
+abstractNote={This paper presents several methods to construct trapdoor block ciphers. A trapdoor cipher contains some hidden structure; knowledge of this structure allows an attacker to obtain information on the key or to decrypt certain ciphertexts. Without this trapdoor information the block cipher seems to be secure. It is demonstrated that for certain block ciphers, trapdoors can be built-in that make the cipher susceptible to linear cryptanalysis; however, finding these trapdoors can be made very hard, even if one knows the general form of the trapdoor. In principle such a trapdoor can be used to design a public key encryption scheme based on a conventional block cipher.},
+booktitle={Fast Software Encryption},
+publisher={Springer},
+author={Rijmen, Vincent and Preneel, Bart},
+editor={Biham, Eli}, year={1997},
+pages={139–148},
+language={en}
+}
+
+@article{rsa1977,
+title={A Method for Obtaining Digital Signatures and Public-key Cryptosystems},
+url={https://hdl.handle.net/1721.1/148910}, 
+author={Rivest, Ronald L. and Shamir, Adi and Adleman, Len},
+year={1977},
+month=apr,
+language={en}
+}
