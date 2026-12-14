@@ -168,12 +168,12 @@ Apesar da grande eficiência e segurança contra ataques de alguns algoritmos si
 
 \subsection{Criptografia assimétrica}
 
-A primeira contribuição de grande relevância a atacar o problema da distribuição das chaves foi a publicação por Whitfield Diffie e Martin Hellman em 1976 de um algoritmo que possibilita que duas partes estabeleçam uma chave em comum de forma segura sem nenhum contato prévio. Esse algoritmo, que está especificado a seguir, ficou conhecido como \textbf{troca de chaves Diffie-Hellman}.
+A primeira contribuição de grande relevância a atacar o problema da distribuição das chaves foi a publicação por Whitfield Diffie e Martin Hellman em 1976 de um algoritmo que possibilita que duas partes estabeleçam uma chave em comum de forma segura sem nenhum contato prévio. Esse algoritmo, que está especificado a seguir, ficou conhecido como \textbf{troca de chaves Diffie-Hellman}, também conhecido como protocolo ou aperto de mão Diffie-Hellman.
 
-\textbf{Algoritmo Diffie-Hellman:}
-
-Primeiramente, Alice e Beto combinam dois naturais não-negativos $g$ e $p$, sendo $p$ um primo longo e $g<p$ gerador de $\mathbb{Z}^{*}_p$. Esses são parâmetros públicos cujo conhecimento não é uma vulnerabilidade.
-
+\vspace{0.5cm}
+\fbox{
+\begin{minipage}{0.9 \linewidth}
+\paragraph{Troca de chaves Diffie-Hellman:} Primeiramente, Alice e Beto combinam dois naturais não-negativos $g$ e $p$, sendo $p$ um primo longo e $g<p$ gerador de $\mathbb{Z}^{*}_p$. Esses são parâmetros públicos cujo conhecimento não é uma vulnerabilidade.
 \begin{enumerate}
     \item Alice escolhe um aleatório $S_A \le p-2$;
     \item Beto escolhe um aleatório $S_B \le p-2$;
@@ -182,6 +182,9 @@ Primeiramente, Alice e Beto combinam dois naturais não-negativos $g$ e $p$, sen
     \item Alice calcula $(t_B)^{S_A} \text{ mod }p = K_{AB}$;
     \item Beto calcula $(t_A)^{S_B} \text{ mod }p = K_{BA}$;
 \end{enumerate}
+\end{minipage}
+}
+\vspace{0.5cm}
 
 Como $g$ é gerador de $\mathbb{Z}^{*}_p$,
 
@@ -196,66 +199,120 @@ e
 $$t_B = g^{S_B} \text{ mod }p.$$
 Esse problema computacional é conhecido como \textbf{problema do logaritmo discreto}:
 
-\textbf{Problema do logaritmo discreto:}
-
-Dados $x$, $z$, e $n$, encontrar $y$ tal que $x^y = z \text{ mod }n$
+\vspace{0.5cm}
+\fbox{
+\begin{minipage}{0.9 \linewidth}
+\paragraph{Problema do logaritmo discreto:} Dados $x$, $z$, e $n$, encontrar $y$ tal que $x^y = z \text{ mod }n$
+\end{minipage}
+}
+\vspace{0.5cm}
 
 Até o momento não foi desenvolvido um algoritmo clássico\footnote{Isso é, não quântico.} que resolva o problema do logaritmo discreto em tempo polinomial. Ou seja, quebrar o esquema é tão difícil quanto resolver o problema do logaritmo discreto, que é amplamente considerado intratável.
 
 %% https://doi.org/10.1007/978-981-97-4799-3_10 deve ser uma boa referência para a dificuldade, mas não consegui acesso
 
-O conceito apresentado por Hellman e Diffie foi revolucionário para a criptografia por se apoiar numa construção matemática sutil e não num conjunto de transformações complicadas mas reversíveis. Esse conceito foi futuramente expandido na ideia de algoritmo assimétrico, ou algoritmo de encriptação de chave pública (PKE): ao invés de se utilizar um algoritmo que encripta e decripta mensagens com uma mesma chave, projeta-se um esquema tal que Alice possa encriptar uma mensagem com uma chave, denominada \textbf{chave pública}, e então Beto possa decriptar a mensagem com outra chave diferente, denominada \textbf{chave secreta}.
+O conceito apresentado por Hellman e Diffie foi revolucionário para a criptografia por se apoiar numa construção matemática sutil e não num conjunto de transformações complicadas mas reversíveis. Esse conceito foi futuramente expandido na ideia de algoritmo assimétrico, ou algoritmo de encriptação de chave pública (PKE): ao invés de se utilizar um algoritmo que encripta e decripta mensagens com uma mesma chave, projeta-se um esquema onde:
+\begin{enumerate}
+    \item Beto gera duas chaves, publica uma delas e mantém a outra secreta;
+    \item Alice usa a chave pública para encriptar uma mensagem;
+    \item Beto usa a chave secreta para decriptar a mensagem.
+\end{enumerate}
 
-A segurança do esquema se dá pelo fato de que extrair a chave secreta ou a mensagem a partir de parâmetros públicos, da chave pública e da mensagem encriptada é tão difícil quanto resolver um problema considerado intratável. A presunção de que o problema em questão é de fato intratável é chamada \textbf{hipótese de segurança} do esquema.
+A etapa 1 é chamada de \textbf{geração de chaves} (ou \textbf{KeyGen}). As etapas 2 e 3 são chamadas \textbf{encriptação} e \textbf{decriptação}, como de costume.
+
+\begin{comment}
+\begin{figure}[h!]
+\begin{mermaid}
+flowchart TD
+
+Gen["KeyGen<br/>(Beto)"]
+pk(chave pública)
+sk(chave secreta)
+Dec["Decriptação<br/>(Beto)"]
+m2(mensagem)
+
+Enc["Encriptação<br/>(Alice)"]
+c(mensagem encriptada)
+m1(mensagem)
+
+%% Define data flow
+Gen --> pk
+Gen --> sk
+
+m1 --> Enc
+pk --> Enc
+Enc --> c
+
+c --> Dec
+sk --> Dec
+Dec --> m2
+\end{mermaid}
+    \caption{Modelo de encriptação assimétrica. Confecção própria.}
+    \label{modelo_enc_assim}
+\end{figure}
+\end{comment}
+
+A segurança do esquema se dá pelo fato de que extrair a chave secreta ou a mensagem original a partir de parâmetros públicos, da chave pública e da mensagem encriptada é tão difícil quanto resolver um problema considerado intratável. A presunção de que o problema em questão é de fato intratável é chamada \textbf{hipótese de segurança} do esquema.
 
 Essa inovação é especialmente evidente quando se considera que uma pequena adaptação nos esquemas simétricos não seria suficiente para uma construção desse tipo: o maquinário de embaralhamento e substituição presente nos esquemas simétricos só funciona pois o próprio algoritmo de encriptação, quando invertido e provido da mesma chave, desfaz todas as transformações realizadas sobre a mensagem, resultando no algoritmo de decriptação. Tendo em vista que essas transformações são fortemente dependentes da chave, é praticamente impossível construir um esquema que reverta as transformações somente através de uma chave diferente.\footnote{Uma família de esquemas desse tipo foi apresentado por Rijmen e Preneel em 1997 \cite{rijmen1997} utilizando a ideia de esconder uma \textit{trapdoor} no mecanismo de substituições de uma cifra de bloco. Essa construção foi posteriormente quebrada por Wu et. al., em 1998 \cite{wu1998} e ideia foi, até o presente, abandonada.}
 
-Formalmente, dado um alfabeto $\mathcal{A}$ e um par de chaves pública e privada $k_p$ e $k_s$\footnote{Segundo a notação padrão, $k_p$ e $k_s$ como em "public key" e "secret key"}, dizemos que uma função inversível $f_{k_s}:\mathcal{A} \longrightarrow \mathcal{A}$ é um algoritmo  de encriptação \textbf{assimétrico} quando existe uma função $g_{k_p}:\mathcal{A} \longrightarrow \mathcal{A}$ tal que $g_{k_p} = f_{k_s}^{-1}$.
+Formalmente, dado um alfabeto $\mathcal{A}$ e um par de chaves pública e privada $k_p$ e $k_s$\footnote{Segundo a notação padrão, $k_p$ e $k_s$ como em ``public key'' e ``secret key''}, dizemos que uma função inversível $f_{k_s}:\mathcal{A} \longrightarrow \mathcal{A}$ é um algoritmo  de encriptação \textbf{assimétrico} quando existe uma função $g_{k_p}:\mathcal{A} \longrightarrow \mathcal{A}$ tal que $g_{k_p} = f_{k_s}^{-1}$.
 
 Em geral esquemas assimétricos são muito inferiores a esquemas simétricos em quesito de desempenho e, por esse motivo, seu uso é reservado ao estabelecimento de uma chave comum entre duas partes, enquanto a comunicação de mensagens em si é feita por um algoritmo simétrico como o AES.
 
 O esquema de encriptação assimétrico mais importante, tanto na perspectiva história quanto no cenário atual da comunicação digital, é o RSA, proposto por Ron Rivest, Adi Shamir e Leonard Adleman em 1977 \cite{rsa1977}:
 
-\textbf{Algoritmo RSA:}
-
-\begin{enumerate}
-    \item Estabelecimento de parâmetros e geração de chaves: \begin{itemize}
-        \item Beto escolhe dois primos longos $q$ e $r$ e calcula as quantidades $n=p \cdot q$ e $\Phi(n) = (p-1)(q-1)$;
-        \item Beto escolhe um inteiro $s$ (a chave secreta) e calcula $p$ (a chave pública) tal que $p \cdot s = 1 \text{ mod }n$;
-        \item Beto envia para Alice o parâmetro público $n$ e a chave pública $p$;
-        \item Beto apaga os valores $p$, $q$ e $\Phi(n)$, pois esses não serão mais utilizados e, se vazados, comprometem a segurança do esquema.
-    \end{itemize}
-    \item Encriptação: \begin{itemize}
-        \item Seja $x \in \mathbb{Z}_{n}$ a mensagem que Alice deseja transmitir a Beto;
-        \item Alice calcula $y = x^p \text{ mod }n$ e envia a Beto.
-    \end{itemize}
-    \item Decriptação: \begin{itemize}
-        \item Beto recebe $y$ e calcula $x' = y^s \text{ mod }n$.
-    \end{itemize}
+\vspace{0.5cm}
+\fbox{
+\begin{minipage}{0.9 \linewidth}
+\paragraph{Algoritmo RSA:}
+\subparagraph{Estabelecimento de parâmetros e geração de chaves:} \begin{enumerate}
+    \item Beto escolhe dois primos longos $q$ e $r$ e calcula as quantidades $n=p \cdot q$ e $\Phi(n) = (p-1)(q-1)$;
+    \item Beto escolhe um inteiro $s$ (a chave secreta) e calcula $p$ (a chave pública) tal que $p \cdot s = 1 \text{ mod }n$;
+    \item Beto envia para Alice o parâmetro público $n$ e a chave pública $p$;
+    \item Beto apaga os valores $p$, $q$ e $\Phi(n)$, pois esses não serão mais utilizados e, se vazados, comprometem a segurança do esquema.
 \end{enumerate}
+\subparagraph{Encriptação:} Seja $x \in \mathbb{Z}_{n}$ a mensagem que Alice deseja transmitir a Beto; \begin{enumerate}
+    \item Alice calcula $y = x^p \text{ mod }n$;
+    \item Alice envia a mensagem encriptada $y$ a Beto.
+\end{enumerate}
+\subparagraph{Decriptação:} \begin{enumerate}
+    \item Beto recebe $y$ e calcula $x' = y^s \text{ mod }n$.
+    \item Por conta dos parâmetros estabelecidos, $x'=x$ é a mensagem original.
+\end{enumerate}
+\end{minipage}
+}
+\vspace{0.5cm}
 
 De fato, é possível provar pelo Teorema de Euler que $$x' = y^s = (x^p)^s = x^{ps} = x \quad \text{ mod }n$$
-(cf. Terada 2008, p. 133, sessão 4.3.8)
+(cf. Terada 2008 \cite{terada2008}, p. 133, sessão 4.3.8).
 
-Esse esquema se baseia em dois problemas: o problema da fatoração dos primos e o então nomeado problema RSA.
+As hipóteses de segurança do RSA são o problema da fatoração dos primos e o então nomeado problema RSA.
 
-\textbf{Problema da fatoração dos primos:}
+\vspace{0.5cm}
+\fbox{
+\begin{minipage}{0.9\linewidth}
+\paragraph{Problema da fatoração dos primos:} Sejam $p$ e $q$ números primos longos. Dado $n=p \cdot q$, encontre $p$ e $q$.
+\end{minipage}
+}
 
-Sejam $p$ e $q$ números primos longos. Dado $n=p \cdot q$, encontre $p$ e $q$.
+\vspace{0.5cm}
+\fbox{
+\begin{minipage}{0.9 \linewidth}
+\paragraph{Problema RSA:} Dado um primo $p$, $y$ e $n$, encontrar $x$ tal que $y = x^p \text{ mod }n$.
+\end{minipage}
+}
+\vspace{0.5cm}
 
-\textbf{Problema RSA:}
+De fato, se Oscar intercepta o parâmetro público $n$ e a mensagem encriptada $y$, calcular a mensagem original $x$ tal que $y = x^p \text{ mod }n$ é o problema RSA. Outra maneira de quebrar o esquema é calcular $\Phi(n) = (p-1)(q-1)$ e obter a chave secreta $s$ tal que $p \cdot s = 1 \text{ mod }n$, mas é possível recuperar $p$ e $q$ a partir de $\Phi(n)$ e $n$ (cf. Terada 2008 \cite{terada2008}, p. 134, sessão 4.3.10), então fazer isso é tão difícil quanto fatorar $n$ em $p$ e $q$.
 
-Dado um primo $p$, $y$ e $n$, encontrar $x$ tal que $y = x^p \text{ mod }n$.
-
-De fato, se Oscar intercepta o parâmetro público $n$ e a mensagem encriptada $y$, calcular a mensagem original $x$ tal que $y = x^p \text{ mod }n$ é o problema RSA. Outra maneira de quebrar o esquema é calcular $\Phi(n) = (p-1)(q-1)$ e obter a chave secreta $s$ tal que $p \cdot s = 1 \text{ mod }n$, mas é possível recuperar $p$ e $q$ a partir de $\Phi(n)$ e $n$ (cf. Terada 2008, p. 134, sessão 4.3.10), então fazer isso é tão difícil quanto fatorar $n$ em $p$ e $q$.
-
-O problema da fatoração dos primos é considerado intratável, assim como o problema do logaritmo discreto, e os melhores algoritmos para resolução do problema RSA incluem a fatoração de $n$. Ou seja, se $p$ e $q$ são grandes o suficiente e $n = p \cdot q$, ambos problemas são considerados intratáveis.
+O problema da fatoração dos primos é considerado intratável, assim como o problema do logaritmo discreto, e os melhores algoritmos para resolução do problema RSA incluem a fatoração de $n$. Ou seja, se $p$ e $q$ são grandes o suficiente e $n = p \cdot q$, ambos problemas são considerados intratáveis sob estes parâmetros.
 
 Outros esquemas de criptografia assimétrica e seus respectivos problemas estão destacados na Tabela (-).
 
 %% Tabela com esquemas clássicos e seus respectivos problemas
 
-Junto do AES, o RSA e uma variação da troca de chaves Diffie-Hellman chamada Diffie-Hellman sobre curvas elípticas (ECDH) formam a espinha dorsal da segurança digital e a segurança de boa parte dos sistemas modernos de comunicação dependem fundamentalmente da solidez desses algoritmos.
+Junto do AES, o RSA e uma variação da troca de chaves Diffie-Hellman chamada Diffie-Hellman sobre curvas elípticas (ECDH) formam a espinha dorsal da criptografia moderna, e a segurança de boa parte dos sistemas modernos de comunicação dependem fundamentalmente da solidez desses algoritmos.
 
 \subsection{Criptografia pós-quântica}
 
@@ -263,17 +320,18 @@ O mundo da criptografia foi colocado em crise quando Peter Shor publicou em 1999
 
 A partir dessa noção, iniciou-se uma busca por algoritmos de criptografia assimétricos que se baseiem em problemas computacionais para os quais não exista algoritmo quântico de tempo polinomial, ou, em outras palavras, esquemas que sejam resistentes contra ataques de computadores quânticos. A área de pesquisa que busca projetar e implementar esses esquemas é chamada criptografia pós-quântica.
 
-Em 2016, o NIST organizou um processo seletivo público visando selecionar algoritmos pós-quânticos de encriptação e assinatura, o qual teve um total de 84 submissões. Após três turnos de análise e ponderação, quatro algoritmos foram selecionados em 2022: CRYSTALS-Kyber, CRYSTALS-Dilithium, SPHINCS+ e FALCON. Todos exceto o algoritmo FALCON foram padronizados em 2024. Um quarto turno de análise foi realizado e, em 2025, o HQC, outro algoritmo assimétrico de encriptação, foi selecionado, com padronização ainda pendente. Os algoritmos selecionados se encontram na Tabela \ref{nist_selecionados}.
+Em 2016, o NIST organizou um processo seletivo público visando selecionar algoritmos pós-quânticos de troca de chaves e assinatura, o qual teve um total de 84 submissões. Após três turnos de análise e ponderação, quatro algoritmos foram selecionados em 2022: CRYSTALS-Kyber, CRYSTALS-Dilithium, SPHINCS+ e FALCON. Todos exceto o algoritmo FALCON foram padronizados em 2024. Um quarto turno de análise foi realizado e, em 2025, o HQC, outro algoritmo de troca de chaves, foi selecionado, com padronização ainda pendente. Os algoritmos selecionados se encontram na Tabela \ref{nist_selecionados}.
 
 \begin{table}[h]
+\centering
 \begin{tabular}{|c|c|c|c|}
 \hline
-Nome original & Nome padronizado & Ano de selação & Tipo \\ \hline
-CRYSTALS-Kyber & ML-KEM & 2022 & Encriptação \\
-CRYSTALS-Dilithium & ML-DSA & 2022 & Assinatura \\
-SPHINCS+ & SLH-DSA & 2022 & Assinatura \\
-FALCON & N/A & 2022 & Assinatura \\
-HQC & N/A & 2025 & Encriptação \\ \hline
+Nome original & Nome padronizado & Tipo \\ \hline
+CRYSTALS-Kyber & ML-KEM & Troca de chaves \\
+CRYSTALS-Dilithium & ML-DSA & Assinatura \\
+SPHINCS+ & SLH-DSA & Assinatura \\
+FALCON & N/A & Assinatura \\
+HQC & N/A & Troca de chaves \\ \hline
 \end{tabular}
 \caption{Algoritmos selecionados pelo NIST para padronização e recomendação de uso.}
 \label{nist_selecionados}
@@ -299,17 +357,12 @@ Nossa pesquisa se concentra na aplicação de códigos corretores de erros a esq
 
 \end{comment}
 
-\section{ML-KEM}
-
-O esquema pós-quântico mais amplamente estudado e implementado até o momento é o ML-KEM (originalmente Kyber), que será o principal objeto de estudo neste trabalho. O ML-KEM é um protocolo de troca de chaves (ou, mais especificamente, um KEM, conforme veremos adiante) cujo núcleo é um esquema de encriptação assimétrico. A presunção de 
-
-\subsection{Paradigma KEM/DEM}
-\subsection{Conceitos fundamentais}
-\subsection{Especificação}
-\subsection{Segurança}
-
-
 \section{Códigos Corretores de Erro}
+Códigos corretores de erro (ECC) são uma ferramenta da engenharia da comunicação que visa proteger a comunicação entre duas partes contra erros, permitindo que o destinatário corrija quaisquer erros existentes e obtenha a mensagem original enviada pelo remetente.
+
+Para modelar um canal de comunicação digital entre as duas partes, usamos o \textbf{modelo de comunicação simétrico} sobre algum conjunto de símbolos $\mathcal{A}$.
+
+Por exemplo, no caso de $\mathcal{A} = \mathbb{F}_2 = \{0,1\}$, cada mensagem é transmitida bit a bit e existe uma probabilidade $p$ de que um bit seja enviado invertido. Uma forma equivalente de se ver o modelo é pensando na mensagem $m$ como um vetor binário e o erro como outro vetor binário $e$ cuja probabilidade de cada bit ser 1 é $p$. Dessa forma, a mensagem corrompida será equivalente ao vetor binário $m' = m + e \text{ mod }2$ ou, equivalentemente, $m' = m \text{ XOR } e$.
 
 \begin{comment}
 
@@ -325,6 +378,87 @@ Se não há erros, o resultado será o vetor nulo. Entretanto, se houverem erros
 $$H(c+e) = \underbrace{Hc}_{=0} + He = He = s.$$
 
 \end{comment}
+
+\section{ML-KEM}
+
+Um dos esquemas pós-quânticos mais amplamente estudados e implementados até o momento é o ML-KEM (originalmente CRYSTALS-Kyber), que será o principal objeto de estudo neste trabalho. O ML-KEM é um protocolo de troca de chaves (ou, mais especificamente, um KEM, conforme veremos adiante) cujo núcleo é um esquema de encriptação assimétrico. Sua hipótese de segurança é um problema chamado \textit{Module Learning with Errors} (MLWE), uma variação do problema \textit{Learning with Errors} para o qual existem reduções a partir do famoso \textit{Shortest Vector Problem} (SVP), considerado intratável. O SVP é um problema que provém do estudo de reticulados vetoriais e, por conta disso, o ML-KEM é dito um esquema ``baseado em reticulados''.
+
+A ideia do esquema, em alto nível, é codificar a mensagem com um código corretor de erros e escondê-la num sistema de equações lineares com coeficientes públicos onde se insere um erro. Para a decodificação, é provida uma dica que só é útil para uma parte que conhece a chave secreta e, quando utilizada, reduz o erro a algo controlado e que pode ser corrigido. A hipótese de segurança MLWE afirma que obter a mensagem a partir do sistema linear errôneo sem a dica é um problema intratável.
+
+\subsection{Conceitos fundamentais}
+
+
+\subsection{Especificação}
+\subsection{Segurança}
+
+\subsection{Paradigma KEM/DEM}
+\paragraph{Funções negligíveis:} Uma função $\epsilon(k)$ é dita \textbf{negligível} quando para qualquer função polinomial não-nula $P$ existe $k_0$ tal que $$|\epsilon(k)| < \left| \frac{1}{P(k)} \right|$$ para todo $k>k_0$.
+
+Um esquema é dito \textbf{indistinguível contra ataques de texto legível escolhido}, abreviado IND-CPA\footnote{INDistinguishable in Chosen Plaintext Attack}, quando a vantagem de um atacante em distinguir, dentre duas mensagens diferentes escolhidas por ele, a qual mensagem uma encriptação corresponde é negligível.
+
+Formalmente, dado um esquema com parâmetro de segurança $k$, esse conceito é definido por um jogo entre um desafiador e um atacante:
+
+\vspace{0.5cm}
+\fbox{
+\begin{minipage}{0.9\linewidth}
+\paragraph{Jogo (IND-CPA):} \begin{enumerate}
+    \item O desafiante gera um par de chaves pública e secreta $k_p$ e $k_s$, publica $k_p$ e mantém $k_s$ secreta.
+    \item O adversário escolhe duas mensagens $m_0$ e $m_1$ e envia ao desafiante.
+    \item O desafiante sorteia um bit $b$ e encripta $m_b$ em $c_b$, enviando $c_b$ ao atacante.
+    \item O atacante escolhe um bit $b'$, sendo esse seu palpite em relação a qual das mensagens submetidas foi encriptada pelo desafiante. 
+\end{enumerate}
+\end{minipage}
+}
+\vspace{0.5cm}
+
+Definimos a \textbf{vantagem} do atacante em termos de IND-CPA como $\epsilon(k) = \left|\frac12 - \text{Pr}(b = b')\right|$, ou seja, a diferença entre a probabilidade do atacante acertar o palpite e uma moeda honesta. Dizemos que o esquema é IND-CPA com parâmetro $k$ se $\epsilon$ é negligível.
+
+A propriedade de IND-CPA essencialmente garante que um atacante não aprende nada sobre o processo de encriptação ao ter acesso à chave pública. Essa é uma propriedade de segurança importante para qualquer esquema de encriptação, mas não é suficiente: em contextos reais um atacante muitas vezes tem algum tipo de acesso ao algoritmo de decriptação.
+
+Neste caso, faz-se necessário um padrão de segurança mais forte. Dizemos que um esquema é \textbf{indistinguível contra ataques de texto cifrado escolhido}, abreviado IND-CCA1\footnote{INDistinguishable in Chosen Ciphertext Attack 1}, quando a vantagem de um atacante em distinguir, dentre duas mensagens diferentes escolhidas por ele, a qual mensagem uma encriptação corresponde é negligível, mesmo quando ele pode, antes de receber os textos encriptados, submeter mensagens para decriptação sob a mesma chave usada. Essa propriedade ainda é dita \textbf{adaptativa}, abreviado IND-CCA2, quando o atacante pode decriptar mensagens depois que recebeu os textos encriptados, exceto o próprio cifrado que recebeu.
+
+Formalmente, dado um esquema com parâmetro de segurança $k$, esse conceito também é definido com um jogo entre desafiador e atacante:
+
+\vspace{0.5cm}
+\fbox{
+\begin{minipage}{0.9\linewidth}
+\paragraph{Jogo (IND-CCA1/IND-CCA2):} \begin{enumerate}
+    \item O desafiante gera um par de chaves pública e secreta $k_p$ e $k_s$, publica $k_p$ e mantém $k_s$ secreta.
+    \item O adversário pode submeter qualquer cifrado para decriptação, obtendo o texto legível equivalente, um número polinomial sobre $k$ de vezes.
+    \item O adversário escolhe duas mensagens $m_0$ e $m_1$ e envia ao desafiante.
+    \item O desafiante sorteia um bit $b$ e encripta $m_b$ em $c_b$, enviando $c_b$ ao atacante.
+    \item No caso IND-CCA2, o atacante ainda pode submeter outros cifrados, exceto $c_b$, para decriptação um número polinomial sobre $k$ de vezes.
+    \item O atacante escolhe um bit $b'$, sendo esse seu palpite em relação a qual das mensagens submetidas foi encriptada pelo desafiante. 
+\end{enumerate}
+\end{minipage}
+}
+\vspace{0.5cm}
+
+Dizemos que o esquema é IND-CCA1/IND-CCA2 com parâmetro $k$ quando a vantagem $\epsilon(k)$ do atacante é negligível.
+
+Por conta da existência de diversos ataques realistas no formato CCA (ou seja, onde o atacante tem algum acesso ao algoritmo de decriptação), o nível IND-CCA2 é considerado o padrão-ouro de segurança para esquemas assimétricos. Em 2001, Shoup publicou uma proposta \cite{shoup2001} que consolidaria essa noção de segurança, unindo esquemas simétricos e assimétricos em um protocolo híbrido que permitiria uma comunicação segura de ponta-a-ponta contra ataques CCA adaptativos sem nenhuma comunicação prévia. Essa proposta ficou conhecida como ``paradigma KEM/DEM''. A proposta foi adotada em 2006 como o ISO/IEC 18033-2. \cite{kemdemiso} O paradigma separa os mecanismos de comunicação em duas partes:
+
+\paragraph{Encapsulamento da chave:} Um KEM (\emph{Key Encapsulation Mechanism}) é um mecanismo que faz uso de um algoritmo de encriptação assimétrico para estabelecer uma chave aleatória entre o remetente e o destinatário. Um KEM é composto por três algoritmos:
+
+\begin{enumerate}
+    \item \textbf{KeyGen}(), que gera aleatoriamente um par de chaves pública e secreta $k_p$ e $k_s$.
+    \item \textbf{Encaps}$(k_p)$, que recebe a chave pública $k_p$ e gera aleatoriamente a chave a ser estabelecida entre as duas partes, chamada \textbf{chave de sessão} $s$, e uma encriptação dessa chave (chamada \textbf{chave encapsulada}) $c$.
+    \item \textbf{Decaps}$(k_s, c)$, que recebe a chave secreta $k_s$ e a chave de sessão encapsulada $c$ e realiza a decriptação, retornando a mesma chave de sessão $s$ gerada no algoritmo Encaps.
+\end{enumerate}
+
+É exigido como padrão de segurança que o KEM como um todo seja IND-CCA2. Note que a principal diferença para um algoritmo de encriptação comum é que um KEM não recebe um texto legível de entrada; ele gera todas as suas quantidades internas (chaves pública, secreta e de sessão) de maneira aleatória. Na prática, isso é feito com base em uma \emph{seed}, muitas vezes chamada de ``\emph{randomness}''.
+
+\paragraph{Encapsulamento dos dados:} Um DEM (\emph{Data Encapsulation Mechanism}) é um mecanismo que faz uso de um algoritmo de encriptação simétrico e uma chave estabelecida pelo processo acima para estabelecer comunicação segura entre remetente e destinatário. Um DEM é composto por dois algoritmos:
+\begin{enumerate}
+    \item \textbf{Encrypt}$(s, m)$, que recebe a chave de sessão $s$ e uma mensagem de tamanho arbitrário $m$ e retorna um cifrado $c$.
+    \item \textbf{Decrypt}$(s, c)$, que recebe a chave de sessão $s$ e um cifrado $c$ e retorna a mensagem correspondente $m$.
+\end{enumerate}
+
+Presume-se que $\text{Decrypt}(k, \text{Encrypt}(k, m)) = m$ para qualquer mensagem $m$. É exigido como padrão de segurança que o DEM como um todo seja IND-CCA2.
+
+Em 1999, Fujisaki e Okamoto publicaram um método que pode transformar de forma genérica um par composto por um  algoritmo de encriptação assimétrico apenas IND-CPA e um DEM em um protocolo KEM/DEM IND-CCA2. Esse método é chamado \textbf{transformada Fujisaki-Okamoto}, ou \textbf{\emph{FO transform}}.
+
+
 
 \section{Minal Codes}
 
