@@ -13,6 +13,8 @@
 \graphicspath{ {./figures/} }
 \usepackage{mermaid}
 \usepackage{comment}
+\usepackage{caption}
+\usepackage{float}
 
 %% \cupdot
 \usepackage{MnSymbol}
@@ -56,7 +58,7 @@
 \pagebreak
 
 \begin{comment}
-
+    
 - Introdução
     - O que é criptografia
     - Criptografia simétrica e assimétrica
@@ -79,6 +81,12 @@ TODO:
 Arrumar formatação dos problemas base (RSA, DH, ...)
 Comparação entre ECC, RSA, aes-256-gcm, ML-KEM
 Tabela com esquemas clássicos e seus respectivos problemas
+elaborar sobre por que códigos de reticulados proibem a NTT?
+https://doi.org/10.1007/978-981-97-4799-3_10 deve ser uma boa referência para a dificuldade, mas não consegui acesso
+Tabela com esquemas clássicos e seus respectivos problemas
+usamos pk dentro do Decaps... deveria ser KEM.Decaps(sk, sigma, pk)? Ou sk=(sk_PKE, sigma, pk) no KeyGen?
+citar abordagens anteriores que impedem NTT
+citar fonte para distribuição uniforme?
 
 \end{comment}
 
@@ -193,7 +201,7 @@ e
 $$(t_A)^{S_B} = [g^{S_A}]^{S_B} = g^{S_A S_B}\quad (\text{mod }p)$$
 ou seja, $K_{AB} = K_{BA}$. Dessa maneira, uma chave foi estabelecida entre Alice e Beto e ela pode ser utilizada em um esquema simétrico para garantir a comunicação segura.
 
-Um atacante Oscar que intercepte a comunicação terá conhecimento dos parâmetros públicos $p$ e $g$ e das quantidades $t_A$ e $t_B$. Para quebrar o esquema, ou seja, obter a chave $K_{AB} = (t_B)^{S_A} = (t_A)^{S_B}\ (\text{mod }p)$, Oscar precisaria encontrar as quantidades $S_A$ e $S_B$ tais que
+Um adversário Oscar que intercepte a comunicação terá conhecimento dos parâmetros públicos $p$ e $g$ e das quantidades $t_A$ e $t_B$. Para quebrar o esquema, ou seja, obter a chave $K_{AB} = (t_B)^{S_A} = (t_A)^{S_B}\ (\text{mod }p)$, Oscar precisaria encontrar as quantidades $S_A$ e $S_B$ tais que
 $$t_A = g^{S_A} \text{ mod }p$$
 e 
 $$t_B = g^{S_B} \text{ mod }p.$$
@@ -254,9 +262,9 @@ Dec --> m2
 
 A segurança do esquema se dá pelo fato de que extrair a chave secreta ou a mensagem original a partir de parâmetros públicos, da chave pública e da mensagem encriptada é tão difícil quanto resolver um problema considerado intratável. A presunção de que o problema em questão é de fato intratável é chamada \textbf{hipótese de segurança} do esquema.
 
-Essa inovação é especialmente evidente quando se considera que uma pequena adaptação nos esquemas simétricos não seria suficiente para uma construção desse tipo: o maquinário de embaralhamento e substituição presente nos esquemas simétricos só funciona pois o próprio algoritmo de encriptação, quando invertido e provido da mesma chave, desfaz todas as transformações realizadas sobre a mensagem, resultando no algoritmo de decriptação. Tendo em vista que essas transformações são fortemente dependentes da chave, é praticamente impossível construir um esquema que reverta as transformações somente através de uma chave diferente.\footnote{Uma família de esquemas desse tipo foi apresentado por Rijmen e Preneel em 1997 \cite{rijmen1997} utilizando a ideia de esconder uma \textit{trapdoor} no mecanismo de substituições de uma cifra de bloco. Essa construção foi posteriormente quebrada por Wu et. al., em 1998 \cite{wu1998} e ideia foi, até o presente, abandonada.}
+Essa inovação é especialmente evidente quando se considera que uma pequena adaptação nos esquemas simétricos não seria suficiente para uma construção desse tipo: o maquinário de embaralhamento e substituição presente nos esquemas simétricos só funciona pois o próprio algoritmo de encriptação, quando invertido e provido da mesma chave, desfaz todas as transformações realizadas sobre a mensagem, resultando no algoritmo de decriptação. Tendo em vista que essas transformações são fortemente dependentes da chave, é praticamente impossível construir um esquema que reverta as transformações somente através de uma chave diferente.\footnote{Uma família de esquemas desse tipo foi apresentado por Rijmen e Preneel em 1997 \cite{rijmen1997} utilizando a ideia de esconder uma \textit{trapdoor} no mecanismo de substituições de uma cifra de bloco. Essa construção foi posteriormente quebrada por Wu et al., em 1998 \cite{wu1998} e ideia foi, até o presente, abandonada.}
 
-Formalmente, dado um alfabeto $\mathcal{A}$ e um par de chaves pública e privada $k_p$ e $k_s$\footnote{Segundo a notação padrão, $k_p$ e $k_s$ como em ``public key'' e ``secret key''}, dizemos que uma função inversível $f_{k_s}:\mathcal{A} \longrightarrow \mathcal{A}$ é um algoritmo  de encriptação \textbf{assimétrico} quando existe uma função $g_{k_p}:\mathcal{A} \longrightarrow \mathcal{A}$ tal que $g_{k_p} = f_{k_s}^{-1}$.
+Formalmente, dado um alfabeto $\mathcal{A}$ e um par de chaves pública e privada $pk$ e $sk$\footnote{Segundo a notação padrão, $pk$ e $sk$ como em ``public key'' e ``secret key''}, dizemos que uma função inversível $f_{sk}:\mathcal{A} \longrightarrow \mathcal{A}$ é um algoritmo  de encriptação \textbf{assimétrico} quando existe uma função $g_{pk}:\mathcal{A} \longrightarrow \mathcal{A}$ tal que $g_{pk} = f_{sk}^{-1}$.
 
 Em geral esquemas assimétricos são muito inferiores a esquemas simétricos em quesito de desempenho e, por esse motivo, seu uso é reservado ao estabelecimento de uma chave comum entre duas partes, enquanto a comunicação de mensagens em si é feita por um algoritmo simétrico como o AES.
 
@@ -381,88 +389,264 @@ $$H(c+e) = \underbrace{Hc}_{=0} + He = He = s.$$
 
 \section{ML-KEM}
 
-Um dos esquemas pós-quânticos mais amplamente estudados e implementados até o momento é o ML-KEM (originalmente CRYSTALS-Kyber), que será o principal objeto de estudo neste trabalho. O ML-KEM é um protocolo de troca de chaves (ou, mais especificamente, um KEM, conforme veremos adiante) cujo núcleo é um esquema de encriptação assimétrico. Sua hipótese de segurança é um problema chamado \textit{Module Learning with Errors} (MLWE), uma variação do problema \textit{Learning with Errors} para o qual existem reduções a partir do famoso \textit{Shortest Vector Problem} (SVP), considerado intratável. O SVP é um problema que provém do estudo de reticulados vetoriais e, por conta disso, o ML-KEM é dito um esquema ``baseado em reticulados''.
+Um dos esquemas pós-quânticos mais amplamente estudados e implementados até o momento é o ML-KEM (originalmente CRYSTALS-Kyber), que será o principal objeto de estudo neste trabalho. O ML-KEM é um protocolo de troca de chaves (ou, mais especificamente, um KEM, conforme veremos adiante) cujo núcleo é um esquema de encriptação assimétrico. Sua função é estabelecer uma chave aleatória de 256 bits entre duas partes que pode ser futuramente usada em um esquema simétrico. Sua hipótese de segurança é um problema chamado \textit{Module Learning with Errors} (MLWE), uma variação do problema \textit{Learning with Errors} para o qual existem reduções a partir do famoso \textit{Shortest Vector Problem} (SVP), considerado intratável. O SVP é um problema que provém do estudo de reticulados vetoriais e, por conta disso, o ML-KEM é dito um esquema ``baseado em reticulados''.
 
 A ideia do esquema, em alto nível, é codificar a mensagem com um código corretor de erros e escondê-la num sistema de equações lineares com coeficientes públicos onde se insere um erro. Para a decodificação, é provida uma dica que só é útil para uma parte que conhece a chave secreta e, quando utilizada, reduz o erro a algo controlado e que pode ser corrigido. A hipótese de segurança MLWE afirma que obter a mensagem a partir do sistema linear errôneo sem a dica é um problema intratável.
 
 \subsection{Conceitos fundamentais}
+\begin{comment}
+- polynomial ring R_q = Z_q[x]/(x_n + 1)
+- códigos corretores de erro
+- MLWE
+- binomial centrada
+- NTT
+\end{comment}
 
+Um dos principais aspectos que levou o ML-KEM a ser selecionado pelo NIST e ter uma adesão forte por parte da comunidade acadêmica é a sua eficiência. Essa característica se dá por diversos fatores, dentre eles, o espaço em que o ML-KEM realiza suas operações, que viabiliza o uso da NTT para calcular multiplicações entre polinômios.
+
+O ML-KEM realiza suas operações em um módulo sobre o anel $R_q = \mathbb{Z}_q[x]/$ $(x^n + 1)$, onde são fixados $q=3329$ e $n=256$. Em outras palavras, os operandos são vetores e matrizes de polinômios de grau no máximo 255 com coeficientes em $\mathbb{Z}_{3329}$ onde todas as operações são feitas $\text{mod }x^{256} + 1$. Note que, nesse anel, $$x^{256} =  \underbrace{(x^{256} + 1)}_{=0} - 1 = -1 \quad (\text{mod }x^{256}+1)$$ e, portanto, $$\alpha x^m = \alpha (x^{m-256} \cdot \underbrace{x^{256}}_{=-1}) = -\alpha x^{m-256} \quad (\text{mod }x^{256}+1)$$ para $m \geq 256$. Ou seja, algebricamente a multiplicação é feita como de costume e os termos $\alpha x^m$ com grau $m \geq 256$ são reduzidos a $(-\alpha)x^{m-256}$. Essa lei de redução dos termos no anel $R_q$ significa que a multiplicação de seus elementos é exatamente a \textbf{convolução negacíclica}: os graus são reduzidos (ciclicidade), mas os coeficientes trocam de sinal (negação). Na implementação, essa convolução é realizada através da \textbf{NTT negacíclica}, uma transformada da família da transformada discreta de Fourier que permite uma forte redução na complexidade da multiplicação de elementos de $R_q$ de $O(n^2)$ para $O(n \log n)$.
 
 \subsection{Especificação}
+
 \subsection{Segurança}
 
 \subsection{Paradigma KEM/DEM}
 \paragraph{Funções negligíveis:} Uma função $\epsilon(k)$ é dita \textbf{negligível} quando para qualquer função polinomial não-nula $P$ existe $k_0$ tal que $$|\epsilon(k)| < \left| \frac{1}{P(k)} \right|$$ para todo $k>k_0$.
 
-Um esquema é dito \textbf{indistinguível contra ataques de texto legível escolhido}, abreviado IND-CPA\footnote{INDistinguishable in Chosen Plaintext Attack}, quando a vantagem de um atacante em distinguir, dentre duas mensagens diferentes escolhidas por ele, a qual mensagem uma encriptação corresponde é negligível.
+Um esquema é dito \textbf{indistinguível contra ataques de texto legível escolhido}, abreviado IND-CPA\footnote{INDistinguishable in Chosen Plaintext Attack}, quando a vantagem de um adversário em distinguir, dentre duas mensagens diferentes escolhidas por ele, a qual mensagem uma encriptação corresponde é negligível.
 
-Formalmente, dado um esquema com parâmetro de segurança $k$, esse conceito é definido por um jogo entre um desafiador e um atacante:
+Formalmente, dado um esquema com parâmetro de segurança $k$, esse conceito é definido por um jogo entre um desafiador e um adversário:
 
 \vspace{0.5cm}
+\begin{figure}[H]
 \fbox{
 \begin{minipage}{0.9\linewidth}
 \paragraph{Jogo (IND-CPA):} \begin{enumerate}
-    \item O desafiante gera um par de chaves pública e secreta $k_p$ e $k_s$, publica $k_p$ e mantém $k_s$ secreta.
+    \item O desafiante gera um par de chaves pública e secreta $pk$ e $sk$, publica $pk$ e mantém $sk$ secreta.
     \item O adversário escolhe duas mensagens $m_0$ e $m_1$ e envia ao desafiante.
-    \item O desafiante sorteia um bit $b$ e encripta $m_b$ em $c_b$, enviando $c_b$ ao atacante.
-    \item O atacante escolhe um bit $b'$, sendo esse seu palpite em relação a qual das mensagens submetidas foi encriptada pelo desafiante. 
+    \item O desafiante sorteia um bit $b$ e encripta $m_b$ em $c_b$, enviando $c_b$ ao adversário.
+    \item O adversário escolhe um bit $b'$, sendo esse seu palpite em relação a qual das mensagens submetidas foi encriptada pelo desafiante. 
 \end{enumerate}
 \end{minipage}
 }
+\caption{Jogo para estabelecimento de segurança nível IND-CPA.}
+\end{figure}
 \vspace{0.5cm}
 
-Definimos a \textbf{vantagem} do atacante em termos de IND-CPA como $\epsilon(k) = \left|\frac12 - \text{Pr}(b = b')\right|$, ou seja, a diferença entre a probabilidade do atacante acertar o palpite e uma moeda honesta. Dizemos que o esquema é IND-CPA com parâmetro $k$ se $\epsilon$ é negligível.
+Definimos a \textbf{vantagem} do adversário em termos de IND-CPA como $\epsilon(k) = \left|\frac12 - \text{Pr}(b = b')\right|$, ou seja, a diferença entre a probabilidade do adversário acertar o palpite e uma moeda honesta. Dizemos que o esquema é IND-CPA com parâmetro $k$ se $\epsilon$ é negligível.
 
-A propriedade de IND-CPA essencialmente garante que um atacante não aprende nada sobre o processo de encriptação ao ter acesso à chave pública. Essa é uma propriedade de segurança importante para qualquer esquema de encriptação, mas não é suficiente: em contextos reais um atacante muitas vezes tem algum tipo de acesso ao algoritmo de decriptação.
+A propriedade de IND-CPA essencialmente garante que um adversário não aprende nada sobre o processo de encriptação ao ter acesso à chave pública. Essa é uma propriedade de segurança importante para qualquer esquema de encriptação, mas não é suficiente: em contextos reais um adversário muitas vezes tem algum tipo de acesso ao algoritmo de decriptação.
 
-Neste caso, faz-se necessário um padrão de segurança mais forte. Dizemos que um esquema é \textbf{indistinguível contra ataques de texto cifrado escolhido}, abreviado IND-CCA1\footnote{INDistinguishable in Chosen Ciphertext Attack 1}, quando a vantagem de um atacante em distinguir, dentre duas mensagens diferentes escolhidas por ele, a qual mensagem uma encriptação corresponde é negligível, mesmo quando ele pode, antes de receber os textos encriptados, submeter mensagens para decriptação sob a mesma chave usada. Essa propriedade ainda é dita \textbf{adaptativa}, abreviado IND-CCA2, quando o atacante pode decriptar mensagens depois que recebeu os textos encriptados, exceto o próprio cifrado que recebeu.
+Neste caso, faz-se necessário um padrão de segurança mais forte. Dizemos que um esquema é \textbf{indistinguível contra ataques de texto cifrado escolhido}, abreviado IND-CCA1\footnote{INDistinguishable in Chosen Ciphertext Attack 1}, quando a vantagem de um adversário em distinguir, dentre duas mensagens diferentes escolhidas por ele, a qual mensagem uma encriptação corresponde é negligível, mesmo quando ele pode, antes de receber os textos encriptados, submeter mensagens para decriptação sob a mesma chave usada. Essa propriedade ainda é dita \textbf{adaptativa}, abreviado IND-CCA2, quando o adversário pode decriptar mensagens depois que recebeu os textos encriptados, exceto o próprio cifrado que recebeu.
 
-Formalmente, dado um esquema com parâmetro de segurança $k$, esse conceito também é definido com um jogo entre desafiador e atacante:
+Formalmente, dado um esquema com parâmetro de segurança $k$, esse conceito também é definido com um jogo entre desafiador e adversário:
 
 \vspace{0.5cm}
+\begin{figure}[H]
 \fbox{
 \begin{minipage}{0.9\linewidth}
 \paragraph{Jogo (IND-CCA1/IND-CCA2):} \begin{enumerate}
-    \item O desafiante gera um par de chaves pública e secreta $k_p$ e $k_s$, publica $k_p$ e mantém $k_s$ secreta.
-    \item O adversário pode submeter qualquer cifrado para decriptação, obtendo o texto legível equivalente, um número polinomial sobre $k$ de vezes.
+    \item O desafiante gera um par de chaves pública e secreta $pk$ e $sk$, publica $pk$ e mantém $sk$ secreta.
+    \item O adversário pode submeter qualquer cifrado para decriptação, obtendo o texto legível equivalente, uma função polinomial de $k$ de vezes.
     \item O adversário escolhe duas mensagens $m_0$ e $m_1$ e envia ao desafiante.
-    \item O desafiante sorteia um bit $b$ e encripta $m_b$ em $c_b$, enviando $c_b$ ao atacante.
-    \item No caso IND-CCA2, o atacante ainda pode submeter outros cifrados, exceto $c_b$, para decriptação um número polinomial sobre $k$ de vezes.
-    \item O atacante escolhe um bit $b'$, sendo esse seu palpite em relação a qual das mensagens submetidas foi encriptada pelo desafiante. 
+    \item O desafiante sorteia um bit $b$ e encripta $m_b$ em $c_b$, enviando $c_b$ ao adversário.
+    \item No caso IND-CCA2, o adversário ainda pode submeter outros cifrados, exceto $c_b$, para decriptação uma função polinomial de $k$ de vezes.
+    \item O adversário escolhe um bit $b'$, sendo esse seu palpite em relação a qual das mensagens submetidas foi encriptada pelo desafiante. 
 \end{enumerate}
 \end{minipage}
 }
+\caption{\centering Jogo para estabelecimento de segurança nível IND-CCA1 ou IND-CCA2.}
+\end{figure}
 \vspace{0.5cm}
 
-Dizemos que o esquema é IND-CCA1/IND-CCA2 com parâmetro $k$ quando a vantagem $\epsilon(k)$ do atacante é negligível.
+Dizemos que o esquema é IND-CCA1/IND-CCA2 com parâmetro $k$ quando a vantagem $\epsilon(k)$ do adversário é negligível.
 
-Por conta da existência de diversos ataques realistas no formato CCA (ou seja, onde o atacante tem algum acesso ao algoritmo de decriptação), o nível IND-CCA2 é considerado o padrão-ouro de segurança para esquemas assimétricos. Em 2001, Shoup publicou uma proposta \cite{shoup2001} que consolidaria essa noção de segurança, unindo esquemas simétricos e assimétricos em um protocolo híbrido que permitiria uma comunicação segura de ponta-a-ponta contra ataques CCA adaptativos sem nenhuma comunicação prévia. Essa proposta ficou conhecida como ``paradigma KEM/DEM''. A proposta foi adotada em 2006 como o ISO/IEC 18033-2. \cite{kemdemiso} O paradigma separa os mecanismos de comunicação em duas partes:
+Por conta da existência de diversos ataques realistas no formato CCA (ou seja, onde o adversário tem algum acesso ao algoritmo de decriptação), o nível IND-CCA2 é considerado o padrão-ouro de segurança para esquemas assimétricos. Em 2001, Shoup publicou uma proposta \cite{shoup2001} que consolidaria essa noção de segurança, unindo esquemas simétricos e assimétricos em um protocolo híbrido que permitiria uma comunicação segura de ponta-a-ponta contra ataques CCA adaptativos sem nenhuma comunicação prévia. Essa proposta ficou conhecida como ``paradigma KEM/DEM''. A proposta foi adotada em 2006 como o ISO/IEC 18033-2. \cite{kemdemiso} O paradigma separa os mecanismos de comunicação em duas partes:
 
 \paragraph{Encapsulamento da chave:} Um KEM (\emph{Key Encapsulation Mechanism}) é um mecanismo que faz uso de um algoritmo de encriptação assimétrico para estabelecer uma chave aleatória entre o remetente e o destinatário. Um KEM é composto por três algoritmos:
 
 \begin{enumerate}
-    \item \textbf{KeyGen}(), que gera aleatoriamente um par de chaves pública e secreta $k_p$ e $k_s$.
-    \item \textbf{Encaps}$(k_p)$, que recebe a chave pública $k_p$ e gera aleatoriamente a chave a ser estabelecida entre as duas partes, chamada \textbf{chave de sessão} $s$, e uma encriptação dessa chave (chamada \textbf{chave encapsulada}) $c$.
-    \item \textbf{Decaps}$(k_s, c)$, que recebe a chave secreta $k_s$ e a chave de sessão encapsulada $c$ e realiza a decriptação, retornando a mesma chave de sessão $s$ gerada no algoritmo Encaps.
+    \item \textbf{KEM.KeyGen}(), que gera aleatoriamente um par de chaves pública e secreta $pk$ e $sk$.
+    \item \textbf{KEM.Encaps}$(pk)$, que recebe a chave pública $pk$ e gera aleatoriamente a chave a ser estabelecida entre as duas partes, chamada \textbf{chave de sessão} $k$, e uma encriptação dessa chave (chamada \textbf{chave encapsulada}) $c$.
+    \item \textbf{KEM.Decaps}$(sk, c)$, que recebe a chave secreta $sk$ e a chave de sessão encapsulada $c$ e realiza a decriptação, retornando a mesma chave de sessão $k$ gerada no algoritmo Encaps.
 \end{enumerate}
 
 É exigido como padrão de segurança que o KEM como um todo seja IND-CCA2. Note que a principal diferença para um algoritmo de encriptação comum é que um KEM não recebe um texto legível de entrada; ele gera todas as suas quantidades internas (chaves pública, secreta e de sessão) de maneira aleatória. Na prática, isso é feito com base em uma \emph{seed}, muitas vezes chamada de ``\emph{randomness}''.
 
 \paragraph{Encapsulamento dos dados:} Um DEM (\emph{Data Encapsulation Mechanism}) é um mecanismo que faz uso de um algoritmo de encriptação simétrico e uma chave estabelecida pelo processo acima para estabelecer comunicação segura entre remetente e destinatário. Um DEM é composto por dois algoritmos:
 \begin{enumerate}
-    \item \textbf{Encrypt}$(s, m)$, que recebe a chave de sessão $s$ e uma mensagem de tamanho arbitrário $m$ e retorna um cifrado $c$.
-    \item \textbf{Decrypt}$(s, c)$, que recebe a chave de sessão $s$ e um cifrado $c$ e retorna a mensagem correspondente $m$.
+    \item \textbf{DEM.Encrypt}$(k, m; r)$, que recebe a chave de sessão $k$ e uma mensagem de tamanho arbitrário $m$ e retorna um cifrado $c$.
+    \item \textbf{DEM.Decrypt}$(k, c)$, que recebe a chave de sessão $k$ e um cifrado $c$ e retorna a mensagem correspondente $m$.
 \end{enumerate}
 
-Presume-se que $\text{Decrypt}(k, \text{Encrypt}(k, m)) = m$ para qualquer mensagem $m$. É exigido como padrão de segurança que o DEM como um todo seja IND-CCA2.
+Presume-se que $\text{DEM.Decrypt}(k, \text{DEM.Encrypt}(k, m)) = m$ para qualquer mensagem $m$. É exigido como padrão de segurança que o DEM como um todo seja IND-CCA2.
 
 Em 1999, Fujisaki e Okamoto publicaram um método que pode transformar de forma genérica um par composto por um  algoritmo de encriptação assimétrico apenas IND-CPA e um DEM em um protocolo KEM/DEM IND-CCA2. Esse método é chamado \textbf{transformada Fujisaki-Okamoto}, ou \textbf{\emph{FO transform}}.
 
+Suponha um esquema de encriptação assimétrico ao menos IND-CPA dado pelas funções $(\text{PKE.KeyGen}, \text{PKE.Encrypt}, \text{PKE.Decrypt})$ onde $\mathcal{M}$, $\mathcal{C}$, $\mathcal{R}$ e $\mathcal{PK}$ são, respectivamente, seu espaço de mensagens legíveis, de mensagens cifradas, de aleatoriedades e de chaves públicas. Sejam também $\{0,1\}^{256}$ o espaço das strings binárias de 256 bits e $H: \mathcal{M} \times \mathcal{C} \longrightarrow \{0,1\}^{256}$ e $G: \mathcal{M}, \mathcal{PK} \longrightarrow \mathcal{R}$ funções hash. Nessas condições, a transformada de Fujisaki-Okamoto é a descrita na Figura \ref{fo}, na sua variação de rejeição implícita.
 
+\vspace{0.5cm}
+\begin{figure}[H]
+\fbox{
+\begin{minipage}{0.9\linewidth}
+\paragraph{Transformada Fujisaki-Okamoto:}  
+    \subparagraph{KEM.KeyGen():}
+        \begin{enumerate}
+            \item $(pk_{\text{PKE}}, sk_{\text{PKE}}) \longleftarrow \text{PKE.KeyGen()}$
+            \item $\sigma \stackrel{\$}{\longleftarrow} \{0,1\}^{256}$
+            \item $pk \longleftarrow pk_{\text{PKE}}$
+            \item $sk \longleftarrow (sk_{\text{PKE}}, \sigma)$
+            \item retorna $(pk, sk)$
+        \end{enumerate}
+    \subparagraph{KEM.Encaps$(pk)$:}
+        \begin{enumerate}
+            \item $m \stackrel{\$}{\longleftarrow} \mathcal{M}$
+            \item $r \longleftarrow G(m, pk)$
+            \item $c = \text{PKE.Encrypt}(pk, m;r )$
+            \item $k \longleftarrow H(m,c)$
+            \item retorna $(c,k)$
+        \end{enumerate}
+    % usamos pk dentro do Decaps... deveria ser KEM.Decaps(sk, sigma, pk)? Ou sk=(sk_PKE, sigma, pk) no KeyGen?
+    \subparagraph{KEM.Decaps$(sk= (sk_{\text{\normalfont PKE}},  \sigma), c)$:}
+        \begin{enumerate}
+            \item $\tilde{k} \longleftarrow H(\sigma, c)$
+            \item $m \longleftarrow \text{PKE.Decrypt}(sk_{\text{PKE}}, c)$
+            \item Se $m = \bot$, retorna $\tilde{k}$
+            \item $r \longleftarrow G(m, pk)$
+            \item $c' \longleftarrow \text{PKE.Encrypt}(pk, m;r)$
+            \item Se $c \neq c'$, retorna $\tilde{k}$
+            \item Caso contrário, retorna $k \longleftarrow H(m,c)$
+        \end{enumerate}
+\end{minipage}
+}
+\caption{Transformada de Fujisaki-Okamoto com rejeição implícita.}
+\label{fo}
+\end{figure}
+\vspace{0.5cm}
+
+Na função KeyGen, executada por Beto, simplesmente geramos as chaves do $pk_{\text{PKE}}$ e $sk_{\text{PKE}}$ do PKE, além de um segredo aleatório $\sigma$.
+
+Na função Encaps, executada por Alice, primeiramente sorteamos uma mensagem $m$ do espaço $\mathcal{M}$ de mensagens legíveis do PKE, o que é indicado pela expressão $m \stackrel{\$}{\longleftarrow} \mathcal{M}$ na Figura \ref{fo}, e a encriptamos usando uma aleatoriedade $r=G(m, pk)$. Uma ideia importante utilizada na transformada é tornar o PKE determinístico: durante o decapsulamento iremos reencriptar $m$, então é importante que a aleatoriedade usada na encriptação do PKE seja algo que Beto pode recuperar. Nesse caso, usamos a mensagem $m$, que Beto terá como resultado da decriptação de $c$, e $pk$, que é uma quantidade pública. Note que ao tornar $r$ dependente de $m$, garantimos que apenas Beto pode recuperar $m$, pois será necessário usar a chave secreta $sk$ para decriptar $c$ em $m$ e recalcular $r=G(m, pk)$. Além disso, geramos $k=H(m,c)$, que será a chave de sessão que Beto também será capaz de calcular. Retornamos $c$, o cifrado que será enviado a Beto, e $k$.
+
+Na função Decaps, executada por Beto, primeiramente geramos uma falsa chave de sessão $\tilde k = H(\sigma, c)$. Essa chave falsa será retornada em caso de rejeição, ou seja, de erro na função, de forma que um adversário que provoca o erro não consegue perceber que um erro de fato aconteceu. Essa característica se chama \textbf{rejeição implícita} e é uma proteção contra ataques como o ataque Bleichenbacher e ataques sobre falhas de decriptação. A chave de rejeição é calculada com base no segredo aleatório $\sigma$, de forma que ela não pode ser recalculada por um adversário. Caso contrário, por exemplo se a chave falsa fosse $H(c)$ apenas, o adversário poderia usar a função hash pública $H$ e o texto cifrado $c$ que ele próprio enviou para decapsulamento para reproduzir $H(c)$ e detectar a rejeição. Ademais, a chave de rejeição depende de $c$, o que significa que entradas de cifrados diferentes geram chaves de rejeição independentes, mesmo se o segredo aleatório $\sigma$ for permanente entre elas. Além de imitar o comportamento de chaves de sessão reais, isso é importante pois, caso contrário, por exemplo se a chave de rejeição fosse $H(\sigma)$ apenas, o decapsulamento de dois cifrados arbitrários ambos resultariam na chave de rejeição $H(\sigma)$, permitindo a detecção da rejeição de ambas.
+
+A mensagem legível $m$ então é recuperada pelo algoritmo de decriptação do PKE. Caso essa decriptação falhe, o que é indicado pelo símbolo $\bot$ na Figura \ref{fo}, retornamos a chave de rejeição $\tilde k$. Então, recalculamos a aleatoriedade $r = G(m, pk)$ e reencriptamos $m$ no cifrado $c'$ usando a chave pública $pk$ e a aleatoriedade $r$. Esse valor deve ser igual a $c$, o cifrado recebido. Caso contrário, o cifrado foi alterado ou gerado por um meio alternativo que não a função Encaps, então retornamos a chave de rejeição $\tilde k$. Por fim, caso não haja rejeição até aqui, geramos a chave de sessão $k = H(m,c)$ e retornamos.
+
+Uma vez que, executado o protocolo sem falha de decriptação, tanto Alice quanto Beto possuem a mesma chave de sessão $k \in \{0,1\}^{256}$, essa chave pode ser utilizada em um DEM para garantir comunicação segura e eficiente.
 
 \section{Minal Codes}
+Minal Codes são uma proposta de codificação alternativa para esquemas de encriptação baseados em reticulados que permite uma correção de erros mais eficiente no esquema. Como consequência, o esquema passa a ter uma DFR inferior, o que permite uma escolha de parâmetros de compressão $d_u$ e $d_v$ mais fortes e, portanto, um texto cifrado menor. Supondo uma largura de banda fixa, isso se traduz em comunicação mais rápida.
+
+Dentre os esquemas nos quais eles podem ser aplicados, os Minal Codes se destacam principalmente enquanto melhoria sobre o ML-KEM, que é a aplicação mais estudada na literatura. Esse caso será o escopo dessa sessão.
+
+\subsection{Motivação}
+
+Como vimos acima, as funções de encriptação do ML-KEM incluem um processo de codificação simples em que uma mensagem binária $m$ é codificada em um polinômio $c$ onde os bits 0 e 1 de $m$ são substituídos, respectivamente, por coeficientes 0 e $\lfloor q/2 \rfloor$, de forma que uma pequena corrupção na mensagem possa ser corrigida por substituição pelo vizinho mais próximo. Essa forma de codificação pode ser vista como um código corretor de erro muito simples: cada bit $b$ da mensagem é codificado em $b \cdot \lfloor q/2 \rfloor$, o que resulta no código corretor de erros dado pela matriz diagonal
+
+$$
+G_{256} = \begin{bmatrix}
+    \lfloor q/2 \rfloor & 0 & 0 & \dots & 0 \\
+    0 & \lfloor q/2 \rfloor & 0 & \dots & 0 \\
+    0 & 0 & \lfloor q/2 \rfloor & \dots & 0 \\
+    \vdots & \vdots & \vdots & \ddots & \vdots \\
+    0 & 0 & 0 & \dots & \lfloor q/2 \rfloor
+\end{bmatrix} = \lfloor q/2 \rfloor \cdot I_{256}
+$$
+
+no sentido que as mensagens $ m \in \{0,1\}^{256}$ são codificadas em $G_{256} m \in \mathbb{Z}_{256}$.
+
+Note que esse não é um código corretor no sentido clássico, pois não são adicionadas coordenadas de redundância: os 256 bits da mensagem são codificados em 256 elementos de $\mathbb{Z}_q$. A capacidade de correção surge a partir da mudança de domínio, onde os bits 1 da mensagem previamente binária são elevados a quantidades maiores visando espaçar as codewords no domínio maior $\mathbb{Z}_q$ e permitir uma decodificação por vizinho mais próximo no caso de pequenas corrupções com elementos de ruído nesse espaço.
+
+Note também que este código não é linear: a soma das mensagens $m_1 = m_2 = (1, \dots, 1)$ resulta em $m_1 + m_2 = (0, \dots, 0) \quad (\text{mod }2)$, mas, considerando $q=3329$, a soma de suas codificações $$G_{256} m_1 = G_{256} m_2 = (\lfloor q/2 \rfloor, \dots, \lfloor q/2 \rfloor) = (1664, \dots, 1664)$$ é
+$$G_{256} m_1 + G_{256} m_2 = (3328, \dots, 3328)$$ que não é o vetor nulo, que seria a codificação de $m_1 + m_2$. Isso provém do fato de que $q$ é um número ímpar, de forma que $2 \cdot \lfloor q/2 \rfloor \neq q = 0 \text{ mod }q$.
+
+Além disso, note que esse código corretor de erro não acopla as coordenadas, ou seja, cada bit da mensagem é codificado independentemente. Isso significa que esse código pode ser visto como uma aplicação agrupada de códigos de dimensão menor ao invés de um único código de dimensão 256. Por exemplo, se ao invés definirmos a matriz bidimensional $$G_2 = \lfloor q/2 \rfloor \cdot I_{2},$$ o código corretor de erros do ML-KEM é o mapa
+$$\begin{pmatrix}m[1] \\ m[2] \\ m[3] \\ m[4] \\ \vdots \\ m[255] \\ m[256] \end{pmatrix} \longmapsto
+\begin{pmatrix}G_2(m[1], m[2])[1] \\ G_2(m[1], m[2])[2] \\ G_2(m[3], m[4])[1] \\ G_2(m[3], m[4])[2] \\ \vdots \\ G_2(m[255], m[256])[1] \\ G_2(m[255], m[256])[2]  \end{pmatrix}.$$ O mesmo pode ser feito para matrizes de dimensão $2^k < 256$, resultando em outros agrupamentos intermediários.
+
+Tendo em vista a simplicidade desse código, é natural perguntar se ele é ideal para a construção do ML-KEM, ou seja, se ele é o melhor código disponível para corrigir os erros introduzidos durante a encriptação do esquema. A resposta é evidentemente não: existem códigos mais densos, como os da família dos códigos de reticulados, que aproveitam melhor o espaço de codewords e resultam em construções com correção mais eficaz. Propostas anteriores foram feitas utilizando esses códigos, mas as construções em questão alteram ou o parâmetro $q$, ou o parâmetro $n$, em ambos os casos impedindo o uso da NTT, o que descarta uma das principais vantagens do ML-KEM.
+
+% elaborar sobre por que códigos de reticulados proibem a NTT?
+% citar abordagens anteriores que impedem NTT?
+% citar fonte para distribuição uniforme?
+
+Paiva et al. apresentaram em \cite{paiva2024} uma proposta de codificação nomeada Minal\footnote{Minal Is Not A Lattice} Codes que descarta a ideia de se usar um código de reticulado, que teria uma estrutura muito distinta da codificação original do ML-KEM, e adota uma estratégia de generalização: permitir que a codificação envolva algum nível de acoplamento entre coordenadas vizinhas, o que pode ser moldado mediante um parâmetro de personalização.
+
+Os Minal Codes se destacam dentre os métodos alternativos de codificação para o ML-KEM por serem códigos periódicos mesmo ao se manter o parâmetro $q$ original do ML-KEM, o que permite que a NTT ainda seja utilizada como de costume, garantindo a eficiência da multiplicação de polinômios no esquema. Além disso, os Minal Codes não fazem necessária a introdução de hipóteses adicionais de independência sobre o ruído, o que mantém a análise enxuta e confiável, e podem ser aplicados sobre outros esquemas baseados em reticulados.
+
+\subsection{Definição}
+Minal Codes são definidos formalmente abaixo.
+
+\paragraph{Definição 1 (Minal Codes).} Dados um inteiro $\mu \geq 2$, um primo $q>2$ e um inteiro não-negativo $\beta < q/2$, definimos o Minal Code de dimensão $\mu$ com parâmetro de personalização $\beta$ como o conjunto infinito de pontos $$\mathcal{M} = \{ \mathbf{G}\mathbf{m} + q \mathbf{z} : \mathbf{z} \in \mathbb{Z}^\mu \text{ e }\mathbf{m} \in \mathbb{Z}^\mu_2 \}$$ contido em $\mathbb{Z}^\mu$ onde $\mathbf{G}$ é a matriz circulante
+$$
+\mathbf{G} = \begin{bmatrix}
+    \lfloor q/2 \rfloor & \beta & 0 & \cdots & 0 & 0 \\
+    0 & \lfloor q/2 \rfloor & \beta & \cdots & 0 & 0 \\
+    0 & 0 & \lfloor q/2 \rfloor & \cdots & 0 & 0 \\
+    \vdots & \vdots & \vdots & \ddots & \vdots & \vdots \\
+    0 & 0 & 0 & \cdots & \beta & 0 \\
+    0 & 0 & 0 & \cdots & \lfloor q/2 \rfloor & \beta \\
+    \beta & 0 & 0 & \cdots & 0 & \lfloor q/2 \rfloor 
+\end{bmatrix}
+$$
+que denominamos matriz geradora do código\footnote{Observe que essa matriz não é geradora do código no sentido dos códigos lineares, onde as codewords são $\mathbf{c} = \mathbf{G}\mathbf{m}$}. Dizemos que a codeword $\mathbf{c}$ codifica uma mensagem de $\mu$-bits $\mathbf{m} \in \mathbb{Z}^\mu_2$ se $$\mathbf{c} = \mathbf{G} \mathbf{m} + q \mathbf{z}$$ para algum $\mathbf{z} \in \mathbb{Z}^\mu$.
+\hfill $\square$
+\vspace{0.5cm}
+
+Note que o termo $q \mathbf{z}$ é o que confere a periodicidade do código, de forma que cada mensagem $\mathbf{m}$ tem uma codificação principal $\mathbf{c}_p = \mathbf{G}\mathbf{m} \in \mathbb{Z}_q^\mu$ e todas as escolhas não-nulas de $\mathbf{z} \in \mathbb{Z}_q^\mu$ resultam em codificações congruentes que correspondem a essa mesma mensagem $\mathbf{m}$.
+
+Note também que a estrutura do código implica que cada coordenada está acoplada à próxima com um peso $0 \leq \beta < q/2$, exceto a última coordenada, que é acoplada à primeira. Dada uma mensagem $\mathbf{m} = (b_1, b_2, b_3, \dots, b_\mu)$, a codificação principal é
+$$
+\mathbf{c}_p = \begin{pmatrix}
+    \lfloor q/2 \rfloor b_1 + \beta b_2 \\
+    \lfloor q/2 \rfloor b_2 + \beta b_3 \\
+    \lfloor q/2 \rfloor b_3 + \beta b_4 \\
+    \vdots \\
+    \lfloor q/2 \rfloor b_{\mu -1} + \beta b_\mu \\
+    \lfloor q/2 \rfloor b_{\mu } + \beta b_1
+\end{pmatrix}.
+$$
+
+% será que peso é o melhor termo? Se fosse um peso teriamos 0<=beta<1 né.
+
+\paragraph{Não-linearidade.} Conforme proposto na motivação, este código é uma generalização do código original presente no ML-KEM e, mais especificamente, é exatamente o mesmo código quando $q=3329$ e $\beta = 0$. Por conta disso, os Minal Codes herdam a não-linearidade da codificação do ML-KEM. Por exemplo, supondo mensagens $\mathbf{m}_1 = \mathbf{m}_2 =(1, 0, \dots, 0)$, sua soma em $\mathbb{Z}_2^\mu$ é $\mathbf{m}_1 + \mathbf{m}_2 = (0, 0, \dots, 0)$, cujas codificações são da forma $q \mathbf{z}_s$. As codificações de cada mensagem são da forma
+\begin{gather*}
+\mathbf{G}\mathbf{m}_1 + q\mathbf{z}_1 = (\lfloor q/2 \rfloor, 0, \dots, 0, \beta) + \mathbf{z}_1 q \\
+\mathbf{G}\mathbf{m}_2 + q\mathbf{z}_2 = (\lfloor q/2 \rfloor, 0, \dots, 0, \beta) + \mathbf{z}_2 q
+\end{gather*}
+ e, portanto, sua soma é $$(\mathbf{G}\mathbf{m}_1 + q\mathbf{z}_1) + (\mathbf{G}\mathbf{m}_2 + q\mathbf{z}_2) = (2 \lfloor q/2 \rfloor, 0, \dots, 0, 2 \beta) + q \underbrace{(\mathbf{z}_1 + \mathbf{z}_2)}_{=\mathbf{z}_3}.$$ Como $q>2$ é primo e, portanto, ímpar, $2 \lfloor q/2 \rfloor = q-1$, logo, a primeira coordenada da soma é
+ $$2 \lfloor q/2 \rfloor + \mathbf{z}_3[1]q = (\mathbf{z}_3[1] + 1)q - 1 \neq \mathbf{z}_s[1] \cdot q$$
+ para qualquer escolha de $\mathbf{z}_1$, $\mathbf{z}_2$ e $\mathbf{z}_s$ em $\mathbb{Z}_q^{\mu}$.
+ 
+\paragraph{Distância.} Para medir a distância entre vetores no espaço das codewords de um Minal Code, usaremos uma métrica adaptada para a aritmética modular. Para cada $c \in \mathbb{Z}_q$ defina como seu \textbf{módulo centrado} $c' = c \text{ mod}^\pm q$ o único elemento $c' \in \mathbb{Z}$ tal que $c' \equiv c \text{ mod }q$ e $-\lfloor (q-1)/2 \rfloor \leq c' \leq \lceil (q-1)/2 \rceil$. Na prática, supondo $q = 3329$, esse é o único inteiro em $[-1664 , 1664]$ que é congruente a $c$.
+
+A partir deste módulo, definimos a distância entre dois elementos $\mathbf{c}_1,\mathbf{c}_2 \in \mathbb{Z}_q^\mu$ como $\text{dist}_q(\mathbf{c}_1,\mathbf{c}_2) =  ||(\mathbf{c}_1 - \mathbf{c}_2) \text{ mod}^\pm q||$. O uso dessa métrica significa que, se $\mu=1$, os pontos com norma maior entre $0$ e $q-1$ são exatamente $(q-1)/2$ e $(q+1)/2$, o que reflete o fato de que pontos maiores que $(q+1)/2$ estão mais próximos de $q \equiv 0 \text{ mod }q$ e, portanto, devem ter norma menor no contexto da aritmética modular. Essa noção se estende para $\mathbb{Z}_q^\mu$ com $\mu > 1$.
+
+A partir deste conceito, surge o tipo de decodificação mais natural: dado um vetor $\mathbf{t} = \mathbf{c} + \mathbf{e}$ onde $\mathbf{c} \in \mathcal{M}$ é uma codeword e $\mathbf{e} \in \mathbb{Z}^\mu$ é um vetor de erro qualquer, encontrar a mensagem $\mathbf{m'}$ cuja codificação $\mathbf{c'}$ está mais próxima de $\mathbf{t}$ segundo a métrica estabelecida. Formalmente:
+
+\paragraph{Definição 2 (decodificação por mínima distância).} Seja $\mathcal{M}$ um Minal Code $\mu$-dimensional com matriz geradora $\mathbf{G}$ e $\mathbf{t} \in \mathbb{Z}^\mu$ um vetor. A \textbf{decodificação por mínima distância} de $\mathbf{t}$ é a mensagem $\mathbf{m} \in \mathbb{Z}_2^\mu$ que minimiza $\text{dist}_q(\mathbf{G}\mathbf{m}, \mathbf{t})$, se existir. Um \textbf{decodificador por mínima distância} é um algoritmo que, dado vetor $\mathbf{t}\in \mathbb{Z}^\mu$, encontra sua decodificação por mínima distância $\mathbf{m} \in \mathbb{Z}_2^\mu$.
+
+\hfill $\square$
+\vspace{0.5cm}
+
+Dada uma mensagem $\mathbf{m}$ e sua codificação $\mathbf{c}$, os vetores $\mathbf{t}$ que serão decodificados corretamente em $\mathbf{m}$ por este método formam uma bola centrada em $\mathbf{c}$. É fácil ver que, dentre os raios dessas bolas, o raio mínimo é metade da distância mínima entre codewords. Dessa maneira, a distância mínima entre codewords, formalmente definida abaixo, é a medida padrão de eficácia de um código.
+
+\paragraph{Definição 3 (distância mínima).} A \textbf{distância mínima} de um Minal Code $\mu$-dimensional $\mathcal{M}$, denotada $\text{dist}(\mathcal{M})$ é a menor distância entre codewords de $\mathcal{M}$. Formalmente:
+$$\text{dist}(\mathcal{M}) = \text{min}\{\text{dist}_q(\mathbf{c}_1,\mathbf{c}_2) : \mathbf{c}_1,\mathbf{c}_2 \in \mathcal{M} \text{ e } \mathbf{c}_1 \neq \mathbf{c}_2\}$$
+ou ainda
+$$\text{dist}(\mathcal{M}) = \text{min}\{\text{dist}_q(\mathbf{G}\mathbf{m}_1,\mathbf{G}\mathbf{m}_2) : \mathbf{m}_1,\mathbf{m}_2 \in \mathbb{Z}_q^\mu \text{ e } \mathbf{m}_1 \neq \mathbf{m}_2\}$$
+
+\hfill $\square$
+\vspace{0.5cm}
+
+Dada essa medida de eficácia, pode ser tentador escolher o parâmetro $\beta$ que torne a distância mínima do código resultante a maior possível. De fato, essa escolha se mostra a ideal para o caso em que o vetor erro é um ruído uniforme, mas o erro $\Delta m = \langle \mathbf{e}, \mathbf{r} \rangle - \langle \mathbf{s}, \mathbf{e}_1 + \Delta \mathbf{u} \rangle + \mathbf{e}_2 + \Delta v$ introduzido no ML-KEM é uma soma de ruídos com natureza aproximadamente gaussiana, vinda do termo $\langle \mathbf{e}, \mathbf{r} \rangle - \langle \mathbf{s}, \mathbf{e}_1 + \Delta \mathbf{u} \rangle + \mathbf{e}_2 $, e de natureza aproximadamente uniforme, vinda do termo $\Delta v$.
+
+A distribuição resultante do erro é aproximadamente uma convolução entre distribuições uniforme e binomial, o que resulta em uma binomial ``achatada'', isso é, com curvas de nível com formato de quadrado arredondado.
 
 \section{Além dos Minal Codes}
+\begin{comment}
+    - aplicação em outros esquemas?
+\end{comment}
 
 \bibliography{refs}
 \bibliographystyle{plain}
