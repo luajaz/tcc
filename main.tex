@@ -15,6 +15,7 @@
 \usepackage{comment}
 \usepackage{caption}
 \usepackage{float}
+\usepackage{subcaption}
 
 %% \cupdot
 \usepackage{MnSymbol}
@@ -91,23 +92,23 @@ citar fonte para distribuição uniforme?
 \end{comment}
 
 \section{Introdução}
-Poucos aspectos da sociedade moderna são tão importantes para o seu funcionamento quanto a comunicação digital. Estatísticas recentes \cite{itu2026individuosbrasil, itu2026individuosmundo, itu2026casasbrasil} mostram o aumento consistente do acesso à Internet e do número de domicílios com acesso a um computador e à internet da população mundial e brasileira, conforme ilustram Figuras \ref{fig:itu2026individuosbrasil}, \ref{fig:itu2026individuosmundo} e \ref{fig:itu2026casasbrasil}. Além disso, a comunicação digital é fundamental para sistemas bancários e financeiros, especialmente com o advento do \textit{Internet Banking} e do \textit{E-Finance} (\cite{keskar2018}, \cite{dandapani2008}), médicos \cite{habibzadeh2020}, militares \cite{bhardwaj2020} \cite{gomes2024}, industriais \cite{li2017}, entre outros. Dispositivos com acesso à internet são amplamente integrados diretamente nesses sistemas, como sensores e monitores englobados na categoria de Internet das Coisas (IoT) \textbf{(CITAÇÕES IOT)}.
+Poucos aspectos da sociedade moderna são tão importantes para o seu funcionamento quanto a comunicação digital. Estatísticas recentes \cite{itu2026individuosbrasil, itu2026individuosmundo, itu2026casasbrasil} mostram o aumento consistente do acesso à Internet e do número de domicílios com acesso a um computador e à internet da população mundial e brasileira, conforme ilustram Figuras \ref{fig:itu2026individuosbrasil}, \ref{fig:itu2026individuosmundo} e \ref{fig:itu2026casasbrasil}. Além disso, a comunicação digital é fundamental para sistemas bancários e financeiros, especialmente com o advento do \textit{Internet Banking} e do \textit{E-Finance} (\cite{keskar2018}, \cite{dandapani2008}), médicos \cite{habibzadeh2020}, militares \cite{bhardwaj2020} \cite{gomes2024}, industriais \cite{li2017}, entre outros. Dispositivos com acesso à internet são amplamente integrados diretamente nesses sistemas, como sensores e monitores englobados na categoria de Internet das Coisas (IoT).
 
-\begin{figure}[h!]
+\begin{figure}[H]
     \centering
     \includegraphics[width=\linewidth]{/home/luajaz/code/tcc/texto/data/individuos_brasil.png}
     \caption{Indivíduos que usaram a internet no Brasil, segundo o ITU (\textit{International Telecommunication Union}) \cite{itu2026individuosbrasil}. Confecção própria.}
     \label{fig:itu2026individuosbrasil}
 \end{figure}
 
-\begin{figure}[h!]
+\begin{figure}[H]
     \centering
     \includegraphics[width=\linewidth]{/home/luajaz/code/tcc/texto/data/individuos_mundo.png}
     \caption{Indivíduos que usaram a internet no Mundo, segundo o ITU \cite{itu2026individuosmundo}. Confecção própria.}
     \label{fig:itu2026individuosmundo}
 \end{figure}
 
-\begin{figure}[h!]
+\begin{figure}[H]
     \centering
     \includegraphics[width=\linewidth]{/home/luajaz/code/tcc/texto/data/casas_brasil.png}
     \caption{Domicílios com acesso à internet no Brasil, segundo o ITU \cite{itu2026casasbrasil}. Confecção própria.}
@@ -118,7 +119,7 @@ Parte da operação desses sistemas inclui a comunicação de informações sigi
 
 Para modelar a comunicação entre duas partes, usamos o seguinte modelo, conforme ilustrado na Figura \ref{modelo_canal}: uma parte, que denominamos Alice, pretende se comunicar com outra, que denominamos Beto, por uma linha de comunicação potencialmente insegura, a qual um terceiro mal-intencionado, que denominamos Oscar, tenha acesso. Nesse cenário, surgem diversas preocupações importantes.
 
-\begin{figure}[h!]
+\begin{figure}[H]
     \begin{mermaid}
 ---
 config:
@@ -147,7 +148,7 @@ Criptografia é a área da segurança da informação que visa o projeto e imple
 
 Um algoritmo de encriptação essencialmente esconde a informação de Alice, processo chamado de \textbf{encriptação}, de maneira que ela seja ilegível para Oscar, mas que possa ser revertida por Beto por meio de uma chave secreta, processo chamado de \textbf{decriptação}. Esse modelo é ilustrado na Figura \ref{modelo_enc}.
 
-\begin{figure}[h!]
+\begin{figure}[H]
     \begin{mermaid}
 ---
 config:
@@ -461,7 +462,7 @@ Formalmente, dado um esquema com parâmetro de segurança $k$, esse conceito tam
 
 Dizemos que o esquema é IND-CCA1/IND-CCA2 com parâmetro $k$ quando a vantagem $\epsilon(k)$ do adversário é negligível.
 
-Por conta da existência de diversos ataques realistas no formato CCA (ou seja, onde o adversário tem algum acesso ao algoritmo de decriptação), o nível IND-CCA2 é considerado o padrão-ouro de segurança para esquemas assimétricos. Em 2001, Shoup publicou uma proposta \cite{shoup2001} que consolidaria essa noção de segurança, unindo esquemas simétricos e assimétricos em um protocolo híbrido que permitiria uma comunicação segura de ponta-a-ponta contra ataques CCA adaptativos sem nenhuma comunicação prévia. Essa proposta ficou conhecida como ``paradigma KEM/DEM''. A proposta foi adotada em 2006 como o ISO/IEC 18033-2. \cite{kemdemiso} O paradigma separa os mecanismos de comunicação em duas partes:
+Por conta da existência de diversos ataques realistas no formato CCA (ou seja, onde o adversário tem algum acesso ao algoritmo de decriptação), o nível IND-CCA2 é considerado o padrão-ouro de segurança para esquemas assimétricos. Em 2001, Shoup publicou uma proposta \cite{shoup2001} que consolidaria essa noção de segurança, unindo esquemas simétricos e assimétricos em um protocolo híbrido que permitiria uma comunicação segura de ponta-a-ponta contra ataques CCA adaptativos sem nenhuma comunicação prévia. Essa proposta ficou conhecida como ``paradigma KEM/DEM''. A proposta foi adotada em 2006 como o ISO/IEC 18033-2 \cite{kemdemiso}. O paradigma separa os mecanismos de comunicação em duas partes:
 
 \paragraph{Encapsulamento da chave:} Um KEM (\emph{Key Encapsulation Mechanism}) é um mecanismo que faz uso de um algoritmo de encriptação assimétrico para estabelecer uma chave aleatória entre o remetente e o destinatário. Um KEM é composto por três algoritmos:
 
@@ -553,18 +554,18 @@ G_{256} = \begin{bmatrix}
 \end{bmatrix} = \lfloor q/2 \rfloor \cdot I_{256}
 $$
 
-no sentido que as mensagens $ m \in \{0,1\}^{256}$ são codificadas em $G_{256} m \in \mathbb{Z}_{256}$.
+no sentido que as mensagens $ m \in \{0,1\}^{256}$ são codificadas em $G_{256} m \in \mathbb{Z}^{256}_q$.
 
 Note que esse não é um código corretor no sentido clássico, pois não são adicionadas coordenadas de redundância: os 256 bits da mensagem são codificados em 256 elementos de $\mathbb{Z}_q$. A capacidade de correção surge a partir da mudança de domínio, onde os bits 1 da mensagem previamente binária são elevados a quantidades maiores visando espaçar as codewords no domínio maior $\mathbb{Z}_q$ e permitir uma decodificação por vizinho mais próximo no caso de pequenas corrupções com elementos de ruído nesse espaço.
 
 Note também que este código não é linear: a soma das mensagens $m_1 = m_2 = (1, \dots, 1)$ resulta em $m_1 + m_2 = (0, \dots, 0) \quad (\text{mod }2)$, mas, considerando $q=3329$, a soma de suas codificações $$G_{256} m_1 = G_{256} m_2 = (\lfloor q/2 \rfloor, \dots, \lfloor q/2 \rfloor) = (1664, \dots, 1664)$$ é
-$$G_{256} m_1 + G_{256} m_2 = (3328, \dots, 3328)$$ que não é o vetor nulo, que seria a codificação de $m_1 + m_2$. Isso provém do fato de que $q$ é um número ímpar, de forma que $2 \cdot \lfloor q/2 \rfloor \neq q = 0 \text{ mod }q$.
+$$G_{256} m_1 + G_{256} m_2 = (3328, \dots, 3328)$$ que não é o vetor nulo, que seria a codificação de $m_1 + m_2$. Isso provém do fato de que $q$ é ímpar, de forma que $2 \lfloor q/2 \rfloor = q-1 \neq q = 0 \text{ mod }q$.
 
 Além disso, note que esse código corretor de erro não acopla as coordenadas, ou seja, cada bit da mensagem é codificado independentemente. Isso significa que esse código pode ser visto como uma aplicação agrupada de códigos de dimensão menor ao invés de um único código de dimensão 256. Por exemplo, se ao invés definirmos a matriz bidimensional $$G_2 = \lfloor q/2 \rfloor \cdot I_{2},$$ o código corretor de erros do ML-KEM é o mapa
 $$\begin{pmatrix}m[1] \\ m[2] \\ m[3] \\ m[4] \\ \vdots \\ m[255] \\ m[256] \end{pmatrix} \longmapsto
 \begin{pmatrix}G_2(m[1], m[2])[1] \\ G_2(m[1], m[2])[2] \\ G_2(m[3], m[4])[1] \\ G_2(m[3], m[4])[2] \\ \vdots \\ G_2(m[255], m[256])[1] \\ G_2(m[255], m[256])[2]  \end{pmatrix}.$$ O mesmo pode ser feito para matrizes de dimensão $2^k < 256$, resultando em outros agrupamentos intermediários.
 
-Tendo em vista a simplicidade desse código, é natural perguntar se ele é ideal para a construção do ML-KEM, ou seja, se ele é o melhor código disponível para corrigir os erros introduzidos durante a encriptação do esquema. A resposta é evidentemente não: existem códigos mais densos, como os da família dos códigos de reticulados, que aproveitam melhor o espaço de codewords e resultam em construções com correção mais eficaz. Propostas anteriores foram feitas utilizando esses códigos, mas as construções em questão alteram ou o parâmetro $q$, ou o parâmetro $n$, em ambos os casos impedindo o uso da NTT, o que descarta uma das principais vantagens do ML-KEM.
+Tendo em vista a simplicidade desse código, é natural perguntar se ele é ideal para a construção do ML-KEM, ou seja, se ele é o melhor código disponível para corrigir os erros introduzidos durante a encriptação do esquema. A resposta é evidentemente não: este código seria o ideal em $\mathbb{Z}_p^\mu$ para a correção de erros de distribuição uniforme, mas o erro introduzido no ML-KEM possui um componente binomial e existem códigos mais densos, como os da família dos códigos de reticulados, que resultam em construções com correção mais eficaz. Propostas anteriores foram feitas utilizando esses códigos, mas as construções em questão alteram ou o parâmetro $q$, ou o parâmetro $n$, em ambos os casos impedindo o uso da NTT, o que descarta uma das principais vantagens do ML-KEM.
 
 % elaborar sobre por que códigos de reticulados proibem a NTT?
 % citar abordagens anteriores que impedem NTT?
@@ -574,7 +575,7 @@ Paiva et al. apresentaram em \cite{paiva2024} uma proposta de codificação nome
 
 Os Minal Codes se destacam dentre os métodos alternativos de codificação para o ML-KEM por serem códigos periódicos mesmo ao se manter o parâmetro $q$ original do ML-KEM, o que permite que a NTT ainda seja utilizada como de costume, garantindo a eficiência da multiplicação de polinômios no esquema. Além disso, os Minal Codes não fazem necessária a introdução de hipóteses adicionais de independência sobre o ruído, o que mantém a análise enxuta e confiável, e podem ser aplicados sobre outros esquemas baseados em reticulados.
 
-\subsection{Definição}
+\subsection{Definições e propriedades}
 Minal Codes são definidos formalmente abaixo.
 
 \paragraph{Definição 1 (Minal Codes).} Dados um inteiro $\mu \geq 2$, um primo $q>2$ e um inteiro não-negativo $\beta < q/2$, definimos o Minal Code de dimensão $\mu$ com parâmetro de personalização $\beta$ como o conjunto infinito de pontos $$\mathcal{M} = \{ \mathbf{G}\mathbf{m} + q \mathbf{z} : \mathbf{z} \in \mathbb{Z}^\mu \text{ e }\mathbf{m} \in \mathbb{Z}^\mu_2 \}$$ contido em $\mathbb{Z}^\mu$ onde $\mathbf{G}$ é a matriz circulante
@@ -609,27 +610,27 @@ $$
 
 % será que peso é o melhor termo? Se fosse um peso teriamos 0<=beta<1 né.
 
-\paragraph{Não-linearidade.} Conforme proposto na motivação, este código é uma generalização do código original presente no ML-KEM e, mais especificamente, é exatamente o mesmo código quando $q=3329$ e $\beta = 0$. Por conta disso, os Minal Codes herdam a não-linearidade da codificação do ML-KEM. Por exemplo, supondo mensagens $\mathbf{m}_1 = \mathbf{m}_2 =(1, 0, \dots, 0)$, sua soma em $\mathbb{Z}_2^\mu$ é $\mathbf{m}_1 + \mathbf{m}_2 = (0, 0, \dots, 0)$, cujas codificações são da forma $q \mathbf{z}_s$. As codificações de cada mensagem são da forma
+\paragraph{Não-linearidade.} Conforme proposto na motivação, este código é uma generalização do código original presente no ML-KEM e, mais especificamente, é exatamente o mesmo código quando $q=3329$ e $\beta = 0$. Por conta disso, os Minal Codes herdam a não-linearidade da codificação do ML-KEM. Por exemplo, supondo mensagens $\mathbf{m}_1 = \mathbf{m}_2 =(1, 0, \dots, 0)$, sua soma em $\mathbb{Z}_2^\mu$ é $\mathbf{m}_1 + \mathbf{m}_2 = (0, 0, \dots, 0)$, cuja codificação é da forma $q \mathbf{z}_s$ com $\mathbf{z}_s \in \mathbb{Z}^{\mu}$. As codificações de cada mensagem são da forma
 \begin{gather*}
-\mathbf{G}\mathbf{m}_1 + q\mathbf{z}_1 = (\lfloor q/2 \rfloor, 0, \dots, 0, \beta) + \mathbf{z}_1 q \\
-\mathbf{G}\mathbf{m}_2 + q\mathbf{z}_2 = (\lfloor q/2 \rfloor, 0, \dots, 0, \beta) + \mathbf{z}_2 q
+\mathbf{G}\mathbf{m}_1 + q\mathbf{z}_1 = (\lfloor q/2 \rfloor, 0, \dots, 0, \beta) + q\mathbf{z}_1 \\
+\mathbf{G}\mathbf{m}_2 + q\mathbf{z}_2 = (\lfloor q/2 \rfloor, 0, \dots, 0, \beta) + q\mathbf{z}_2
 \end{gather*}
  e, portanto, sua soma é $$(\mathbf{G}\mathbf{m}_1 + q\mathbf{z}_1) + (\mathbf{G}\mathbf{m}_2 + q\mathbf{z}_2) = (2 \lfloor q/2 \rfloor, 0, \dots, 0, 2 \beta) + q \underbrace{(\mathbf{z}_1 + \mathbf{z}_2)}_{=\mathbf{z}_3}.$$ Como $q>2$ é primo e, portanto, ímpar, $2 \lfloor q/2 \rfloor = q-1$, logo, a primeira coordenada da soma é
- $$2 \lfloor q/2 \rfloor + \mathbf{z}_3[1]q = (\mathbf{z}_3[1] + 1)q - 1 \neq \mathbf{z}_s[1] \cdot q$$
- para qualquer escolha de $\mathbf{z}_1$, $\mathbf{z}_2$ e $\mathbf{z}_s$ em $\mathbb{Z}_q^{\mu}$.
+ $$2 \lfloor q/2 \rfloor + q\mathbf{z}_3[1] = q(\mathbf{z}_3[1] + 1) - 1 \neq \mathbf{z}_s[1] \cdot q$$
+ para qualquer escolha de $\mathbf{z}_1$, $\mathbf{z}_2$ e $\mathbf{z}_s$ em $\mathbb{Z}^{\mu}$.
  
 \paragraph{Distância.} Para medir a distância entre vetores no espaço das codewords de um Minal Code, usaremos uma métrica adaptada para a aritmética modular. Para cada $c \in \mathbb{Z}_q$ defina como seu \textbf{módulo centrado} $c' = c \text{ mod}^\pm q$ o único elemento $c' \in \mathbb{Z}$ tal que $c' \equiv c \text{ mod }q$ e $-\lfloor (q-1)/2 \rfloor \leq c' \leq \lceil (q-1)/2 \rceil$. Na prática, supondo $q = 3329$, esse é o único inteiro em $[-1664 , 1664]$ que é congruente a $c$.
 
-A partir deste módulo, definimos a distância entre dois elementos $\mathbf{c}_1,\mathbf{c}_2 \in \mathbb{Z}_q^\mu$ como $\text{dist}_q(\mathbf{c}_1,\mathbf{c}_2) =  ||(\mathbf{c}_1 - \mathbf{c}_2) \text{ mod}^\pm q||$. O uso dessa métrica significa que, se $\mu=1$, os pontos com norma maior entre $0$ e $q-1$ são exatamente $(q-1)/2$ e $(q+1)/2$, o que reflete o fato de que pontos maiores que $(q+1)/2$ estão mais próximos de $q \equiv 0 \text{ mod }q$ e, portanto, devem ter norma menor no contexto da aritmética modular. Essa noção se estende para $\mathbb{Z}_q^\mu$ com $\mu > 1$.
+A partir deste módulo, definimos a distância entre dois elementos $\mathbf{c}_1,\mathbf{c}_2 \in \mathbb{Z}_q^\mu$ como $\text{dist}_q(\mathbf{c}_1,\mathbf{c}_2) =  ||(\mathbf{c}_1 - \mathbf{c}_2) \text{ mod}^\pm q||$. O uso dessa métrica significa que, se $\mu=1$, os pontos com maior norma entre $0$ e $q-1$ são exatamente $(q-1)/2$ e $(q+1)/2$, o que reflete o fato de que pontos maiores que $(q+1)/2$ estão mais próximos de $q \equiv 0 \text{ mod }q$ e, portanto, devem ter norma menor no contexto da aritmética modular. Essa noção se estende para $\mathbb{Z}_q^\mu$ com $\mu > 1$, resultando em uma métrica que leva em conta a modularidade do espaço.
 
-A partir deste conceito, surge o tipo de decodificação mais natural: dado um vetor $\mathbf{t} = \mathbf{c} + \mathbf{e}$ onde $\mathbf{c} \in \mathcal{M}$ é uma codeword e $\mathbf{e} \in \mathbb{Z}^\mu$ é um vetor de erro qualquer, encontrar a mensagem $\mathbf{m'}$ cuja codificação $\mathbf{c'}$ está mais próxima de $\mathbf{t}$ segundo a métrica estabelecida. Formalmente:
+Dada esta definição, o tipo de decodificação mais natural é: dado um vetor $\mathbf{t} = \mathbf{c} + \mathbf{e}$ onde $\mathbf{c} \in \mathcal{M}$ é uma codeword e $\mathbf{e} \in \mathbb{Z}^\mu$ é um vetor de erro qualquer, encontrar a mensagem $\mathbf{m'}$ cuja codificação $\mathbf{c'}$ está mais próxima de $\mathbf{t}$ segundo a métrica estabelecida. Formalmente:
 
 \paragraph{Definição 2 (decodificação por mínima distância).} Seja $\mathcal{M}$ um Minal Code $\mu$-dimensional com matriz geradora $\mathbf{G}$ e $\mathbf{t} \in \mathbb{Z}^\mu$ um vetor. A \textbf{decodificação por mínima distância} de $\mathbf{t}$ é a mensagem $\mathbf{m} \in \mathbb{Z}_2^\mu$ que minimiza $\text{dist}_q(\mathbf{G}\mathbf{m}, \mathbf{t})$, se existir. Um \textbf{decodificador por mínima distância} é um algoritmo que, dado vetor $\mathbf{t}\in \mathbb{Z}^\mu$, encontra sua decodificação por mínima distância $\mathbf{m} \in \mathbb{Z}_2^\mu$.
 
 \hfill $\square$
 \vspace{0.5cm}
 
-Dada uma mensagem $\mathbf{m}$ e sua codificação $\mathbf{c}$, os vetores $\mathbf{t}$ que serão decodificados corretamente em $\mathbf{m}$ por este método formam uma bola centrada em $\mathbf{c}$. É fácil ver que, dentre os raios dessas bolas, o raio mínimo é metade da distância mínima entre codewords. Dessa maneira, a distância mínima entre codewords, formalmente definida abaixo, é a medida padrão de eficácia de um código.
+Dada uma mensagem $\mathbf{m}$ e sua codificação $\mathbf{c}$, os vetores $\mathbf{t}$ que serão decodificados corretamente em $\mathbf{m}$ por este método formam uma bola centrada em $\mathbf{c}$ cujo raio é metade da menor distância entre $\mathbf{c}$ e suas codewords vizinhas. Essa região é denominada \textbf{região de decodificação}. É fácil ver que, dentre os raios dessas bolas, o raio mínimo é metade da distância mínima entre codewords. Dessa maneira, a distância mínima entre codewords, formalmente definida abaixo, é a medida padrão de eficácia de um código, pois uma distância mínima maior resulta em regiões de decodificação maiores e, portanto, mais possibilidades de vetores errôneos que serão decodificados corretamente.
 
 \paragraph{Definição 3 (distância mínima).} A \textbf{distância mínima} de um Minal Code $\mu$-dimensional $\mathcal{M}$, denotada $\text{dist}(\mathcal{M})$ é a menor distância entre codewords de $\mathcal{M}$. Formalmente:
 $$\text{dist}(\mathcal{M}) = \text{min}\{\text{dist}_q(\mathbf{c}_1,\mathbf{c}_2) : \mathbf{c}_1,\mathbf{c}_2 \in \mathcal{M} \text{ e } \mathbf{c}_1 \neq \mathbf{c}_2\}$$
@@ -639,9 +640,60 @@ $$\text{dist}(\mathcal{M}) = \text{min}\{\text{dist}_q(\mathbf{G}\mathbf{m}_1,\m
 \hfill $\square$
 \vspace{0.5cm}
 
-Dada essa medida de eficácia, pode ser tentador escolher o parâmetro $\beta$ que torne a distância mínima do código resultante a maior possível. De fato, essa escolha se mostra a ideal para o caso em que o vetor erro é um ruído uniforme, mas o erro $\Delta m = \langle \mathbf{e}, \mathbf{r} \rangle - \langle \mathbf{s}, \mathbf{e}_1 + \Delta \mathbf{u} \rangle + \mathbf{e}_2 + \Delta v$ introduzido no ML-KEM é uma soma de ruídos com natureza aproximadamente gaussiana, vinda do termo $\langle \mathbf{e}, \mathbf{r} \rangle - \langle \mathbf{s}, \mathbf{e}_1 + \Delta \mathbf{u} \rangle + \mathbf{e}_2 $, e de natureza aproximadamente uniforme, vinda do termo $\Delta v$.
+\subsection{Personalização}
 
-A distribuição resultante do erro é aproximadamente uma convolução entre distribuições uniforme e binomial, o que resulta em uma binomial ``achatada'', isso é, com curvas de nível com formato de quadrado arredondado.
+Dada a medida de eficácia definida acima, pode ser tentador escolher o parâmetro $\beta$ que torne a distância mínima do código resultante a maior possível e, portanto, regiões de decodificação maiores. De fato, essa escolha se mostra a ideal para o caso em que o vetor erro é um ruído gaussiano, mas o erro $\Delta m = \langle \mathbf{e}, \mathbf{r} \rangle - \langle \mathbf{s}, \mathbf{e}_1 + \Delta \mathbf{u} \rangle + \mathbf{e}_2 + \Delta v$ introduzido no ML-KEM é uma soma de ruídos com natureza aproximadamente gaussiana, vinda do termo $\langle \mathbf{e}, \mathbf{r} \rangle - \langle \mathbf{s}, \mathbf{e}_1 + \Delta \mathbf{u} \rangle + \mathbf{e}_2 $, e de natureza aproximadamente uniforme, vinda do termo $\Delta v$.
+
+A distribuição resultante do erro é aproximadamente uma convolução entre distribuições uniforme e binomial, o que resulta em uma binomial ``achatada'', isso é, com curvas de nível com formato de quadrado arredondado. Chamaremos de ``perfil do erro'' o formato das curvas de nível da distribuição da sua distribuição.
+
+Uma observação importante sobre o perfil do erro introduzido no ML-KEM é que ele pode ser aproximado por bolas sobre diferentes normas-$p$. Por conta deste perfil especial no erro do ML-KEM, faz sentido considerar regiões de decodificação que o reflitam: bolas com $p=2$ resultam nas regiões de decodificação esféricas discutidas anteriormente, enquanto bolas com valores maiores de $p$ resultam em regiões de decodificação cada vez mais quadradas.
+
+É possível observar empiricamente que, dentre os parâmetros do ML-KEM, o principal responsável pelo perfil do erro é o parâmetro de compressão $d_v$, o que se dá pelo fato de que um parâmetro $d_v$ maior implica em um ruído maior resultante da compressão (mais precisamente um termo $\Delta v$ de maior módulo), o que torna o componente uniforme do ruído mais significativo. 
+
+% Figuras com convoluções entre binomiais e uniformes para ilustrar. Talvez usar a própria distribuição do ML-KEM? Só se não der horrores de trabalho
+
+Note que encontrar o código com maior distância mínima e, portanto, o melhor para ruídos gaussianos, com perfil esférico, é equivalente a encontrar o parâmetro $\beta$ tal que as regiões de decodificação sob a norma-$p$ em torno de cada codeword estão melhor empacotadas em $\mathbb{Z}^\mu$ com $p=2$. Da mesma maneira, o código sem nenhum acoplamento entre coordenadas, ou seja, com $\beta = 0$, é ideal para correção de ruído uniforme, com perfil quadrado, e também o que melhor empacota as regiões de decodificação sob a norma-$p$ com $p=\infty$.
+
+Analogamente, o mesmo pode ser feito para valores de $p$ intermediários: dada uma distribuição de ruído aproximadamente igual à convolução entre uma distribuição binomial e uma uniforme, o parâmetro $\beta$ mais adequado será o que melhor empacota as regiões de decodificação dadas pela norma-$p$ que melhor aproxima o perfil do ruído em questão.
+
+A Figura \ref{fig:empacot} ilustra esse conceito para alguns valores de $p$. O gráfico interativo utilizado está disponível em \url{https://www.desmos.com/calculator/kpfhvnuvde}.
+
+% Figura com empacotamento ideal para p=2, p=infty e p's intermediários
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{/home/luajaz/code/tcc/texto/figures/empacot_p_2.png}
+        \captionsetup{singlelinecheck=off}
+        \caption{\centering $p=2 , \beta = 446$}
+        \label{fig:empacot_p_2}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{/home/luajaz/code/tcc/texto/figures/empacot_p_3.png}
+        \caption{\centering $p=3 , \beta = 339$}
+        \label{fig:empacot_p_3}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{/home/luajaz/code/tcc/texto/figures/empacot_p_10.png}
+        \caption{\centering $p=10 , \beta = 111$}
+        \label{fig:empacot_p_10}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{/home/luajaz/code/tcc/texto/figures/empacot_p_infty.png}
+        \caption{\centering $p=\infty , \beta = 0$}
+        \label{fig:empacot_p_infty}
+    \end{subfigure}
+    \caption{\centering Melhores parâmetros $\beta$ resultando no empacotamento ideal das regiões de decodificação segundo a norma-$p$ para Minal Codes 2D. \\ Confecção própria.}
+    \label{fig:empacot}
+\end{figure}
+
+Essa observação nos leva a um método geral para se obter um parâmetro $\beta$ personalizado para uma distribuição de erro específica se baseando apenas na sua distribuição em uma dimensão. Esse método é relevante pois calcular a distribuições conjunta exata do erro para dimensões maiores de 2 é, em geral, difícil.
+
+\paragraph{Personalização usando normas-$p$:} 
+
 
 \section{Além dos Minal Codes}
 \begin{comment}
