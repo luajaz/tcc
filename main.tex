@@ -16,6 +16,10 @@
 \usepackage{caption}
 \usepackage{float}
 \usepackage{subcaption}
+\usepackage{longfigure}
+\usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage{algpseudocodex}
 
 %% \cupdot
 \usepackage{MnSymbol}
@@ -366,28 +370,6 @@ Nossa pesquisa se concentra na aplicação de códigos corretores de erros a esq
 
 \end{comment}
 
-\section{Códigos Corretores de Erro}
-Códigos corretores de erro (ECC) são uma ferramenta da engenharia da comunicação que visa proteger a comunicação entre duas partes contra erros, permitindo que o destinatário corrija quaisquer erros existentes e obtenha a mensagem original enviada pelo remetente.
-
-Para modelar um canal de comunicação digital entre as duas partes, usamos o \textbf{modelo de comunicação simétrico} sobre algum conjunto de símbolos $\mathcal{A}$.
-
-Por exemplo, no caso de $\mathcal{A} = \mathbb{F}_2 = \{0,1\}$, cada mensagem é transmitida bit a bit e existe uma probabilidade $p$ de que um bit seja enviado invertido. Uma forma equivalente de se ver o modelo é pensando na mensagem $m$ como um vetor binário e o erro como outro vetor binário $e$ cuja probabilidade de cada bit ser 1 é $p$. Dessa forma, a mensagem corrompida será equivalente ao vetor binário $m' = m + e \text{ mod }2$ ou, equivalentemente, $m' = m \text{ XOR } e$.
-
-\begin{comment}
-
-Os códigos corretores de erro realizam uma expansão da mensagem, adicionando bits redundantes de forma que a mensagem transmitida possa ser recuperada pelo destinatário com alta probabilidade mesmo que um erro seja introduzido durante a transmissão, o que ocorre na forma da inversão de alguns de seus bits. A introdução do erro pode ser vista como a adição ($\text{mod }2$) de um vetor de erro ao vetor binário correspondente aos bits da mensagem.
-
-Os códigos corretores mais utilizados na criptografia são os chamados códigos lineares. Nesse caso, o processo de codificação de uma mensagem $m$ em sua forma codificada $c$ pode ser descrito através da multiplicação do vetor mensagem $m$ por uma matriz $G$, denominada matriz geradora:
-$$c = mG \quad \text{mod }2.$$
-
-De fato, isso significa que o conjunto de todas as mensagens codificadas possíveis formam um espaço vetorial e por isso dizemos que esse é um código linear. Ao mesmo tempo, o processo de checagem por erros também pode ser visto como uma série de verificações, o que também pode ser descrito de maneira matricial com uma matriz $H$, denominada matriz de verificação:
-$$Hc = 0 \quad \text{mod }2.$$
-
-Se não há erros, o resultado será o vetor nulo. Entretanto, se houverem erros detectáveis na mensagem, o resultado da multiplicação $Hc$ será um vetor não nulo $s$, que é chamado síndrome. Esse vetor consiste na combinação de todas as verificações realizadas em cada posição da mensagem recebida, e ele sintetiza toda a informação que o destinatário possui sobre o erro introduzido na mensagem. De fato, a síndrome não depende da mensagem codificada em específico, mas apenas do erro introduzido \cite{macwilliams_sloane1977}:
-$$H(c+e) = \underbrace{Hc}_{=0} + He = He = s.$$
-
-\end{comment}
-
 \section{ML-KEM}
 
 Um dos esquemas pós-quânticos mais amplamente estudados e implementados até o momento é o ML-KEM (originalmente CRYSTALS-Kyber), que será o principal objeto de estudo neste trabalho. O ML-KEM é um protocolo de troca de chaves (ou, mais especificamente, um KEM, conforme veremos adiante) cujo núcleo é um esquema de encriptação assimétrico. Sua função é estabelecer uma chave aleatória de 256 bits entre duas partes que pode ser futuramente usada em um esquema simétrico. Sua hipótese de segurança é um problema chamado \textit{Module Learning with Errors} (MLWE), uma variação do problema \textit{Learning with Errors} para o qual existem reduções a partir do famoso \textit{Shortest Vector Problem} (SVP), considerado intratável. O SVP é um problema que provém do estudo de reticulados vetoriais e, por conta disso, o ML-KEM é dito um esquema ``baseado em reticulados''.
@@ -484,8 +466,9 @@ Presume-se que $\text{DEM.Decrypt}(k, \text{DEM.Encrypt}(k, m)) = m$ para qualqu
 
 Em 1999, Fujisaki e Okamoto publicaram um método que pode transformar de forma genérica um par composto por um  algoritmo de encriptação assimétrico apenas IND-CPA e um DEM em um protocolo KEM/DEM IND-CCA2. Esse método é chamado \textbf{transformada Fujisaki-Okamoto}, ou \textbf{\emph{FO transform}}.
 
-Suponha um esquema de encriptação assimétrico ao menos IND-CPA dado pelas funções $(\text{PKE.KeyGen}, \text{PKE.Encrypt}, \text{PKE.Decrypt})$ onde $\mathcal{M}$, $\mathcal{C}$, $\mathcal{R}$ e $\mathcal{PK}$ são, respectivamente, seu espaço de mensagens legíveis, de mensagens cifradas, de aleatoriedades e de chaves públicas. Sejam também $\{0,1\}^{256}$ o espaço das strings binárias de 256 bits e $H: \mathcal{M} \times \mathcal{C} \longrightarrow \{0,1\}^{256}$ e $G: \mathcal{M}, \mathcal{PK} \longrightarrow \mathcal{R}$ funções hash. Nessas condições, a transformada de Fujisaki-Okamoto é a descrita na Figura \ref{fo}, na sua variação de rejeição implícita.
+Suponha um esquema de encriptação assimétrico ao menos IND-CPA dado pelas funções $(\text{PKE.KeyGen}, \text{PKE.Encrypt}, \text{PKE.Decrypt})$ onde $\mathcal{M}$, $\mathcal{C}$, $\mathcal{R}$ e $\mathcal{PK}$ são, respectivamente, seu espaço de mensagens legíveis, de mensagens cifradas, de aleatoriedades e de chaves públicas. Sejam também $\{0,1\}^{256}$ o espaço das strings binárias de 256 bits e $H: \mathcal{M} \times \mathcal{C} \longrightarrow \{0,1\}^{256}$ e $G: \mathcal{M}, \mathcal{PK} \longrightarrow \mathcal{R}$ funções hash. Nessas condições, a transformada de Fujisaki-Okamoto é a descrita a seguir, na sua variação de rejeição implícita.
 
+\begin{comment}
 \vspace{0.5cm}
 \begin{figure}[H]
 \fbox{
@@ -524,14 +507,61 @@ Suponha um esquema de encriptação assimétrico ao menos IND-CPA dado pelas fun
 \label{fo}
 \end{figure}
 \vspace{0.5cm}
+\end{comment}
+
+\begin{algorithm}[H]
+    \caption{KEM.KeyGen()}
+    \label{alg:fo_keygen}
+    \begin{algorithmic}[1]
+        \State $(pk_{\text{PKE}}, sk_{\text{PKE}}) \gets \text{PKE.KeyGen}()$
+        \State $\sigma \stackrel{\$}{\gets} \{0,1\}^{256}$
+        \State $pk \gets pk_{\text{PKE}}$
+        \State $sk \gets (sk_{\text{PKE}}, \sigma)$
+        \State \Return $(pk, sk)$
+    \end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+    \caption{KEM.Encaps$(pk)$}
+    \label{alg:fo_encaps}
+    \begin{algorithmic}[1]
+        \State $m \stackrel{\$}{\gets} \mathcal{M}$
+        \State $r \gets G(m, pk)$
+        \State $c \gets \text{PKE.Encrypt}(pk, m; r)$
+        \State $k \gets H(m, c)$
+        \State \Return $(c, k)$
+    \end{algorithmic}
+\end{algorithm}
+
+% Nota: pk é usado abaixo, mas não aparece nos argumentos de Decaps.
+%       Considere sk = (sk_PKE, σ, pk) em KeyGen, ou
+%       KEM.Decaps(sk, c, pk).
+\begin{algorithm}[H]
+    \caption{KEM.Decaps$(sk = (sk_{\text{PKE}}, \sigma), c)$}
+    \label{alg:fo_decaps}
+    \begin{algorithmic}[1]
+        \State $\tilde{k} \gets H(\sigma, c)$
+        \State $m \gets \text{PKE.Decrypt}(sk_{\text{PKE}}, c)$
+        \If{$m = \bot$}
+            \State \Return $\tilde{k}$
+        \EndIf
+        \State $r \gets G(m, pk)$
+        \State $c' \gets \text{PKE.Encrypt}(pk, m; r)$
+        \If{$c \neq c'$}
+            \State \Return $\tilde{k}$
+        \Else
+            \State \Return $H(m, c)$
+        \EndIf
+    \end{algorithmic}
+\end{algorithm}
 
 Na função KeyGen, executada por Beto, simplesmente geramos as chaves do $pk_{\text{PKE}}$ e $sk_{\text{PKE}}$ do PKE, além de um segredo aleatório $\sigma$.
 
-Na função Encaps, executada por Alice, primeiramente sorteamos uma mensagem $m$ do espaço $\mathcal{M}$ de mensagens legíveis do PKE, o que é indicado pela expressão $m \stackrel{\$}{\longleftarrow} \mathcal{M}$ na Figura \ref{fo}, e a encriptamos usando uma aleatoriedade $r=G(m, pk)$. Uma ideia importante utilizada na transformada é tornar o PKE determinístico: durante o decapsulamento iremos reencriptar $m$, então é importante que a aleatoriedade usada na encriptação do PKE seja algo que Beto pode recuperar. Nesse caso, usamos a mensagem $m$, que Beto terá como resultado da decriptação de $c$, e $pk$, que é uma quantidade pública. Note que ao tornar $r$ dependente de $m$, garantimos que apenas Beto pode recuperar $m$, pois será necessário usar a chave secreta $sk$ para decriptar $c$ em $m$ e recalcular $r=G(m, pk)$. Além disso, geramos $k=H(m,c)$, que será a chave de sessão que Beto também será capaz de calcular. Retornamos $c$, o cifrado que será enviado a Beto, e $k$.
+Na função Encaps, executada por Alice, primeiramente sorteamos uma mensagem $m$ do espaço $\mathcal{M}$ de mensagens legíveis do PKE, o que é indicado pela expressão $m \stackrel{\$}{\longleftarrow} \mathcal{M}$, e a encriptamos usando uma aleatoriedade $r=G(m, pk)$. Uma ideia importante utilizada na transformada é tornar o PKE determinístico: durante o decapsulamento iremos reencriptar $m$, então é importante que a aleatoriedade usada na encriptação do PKE seja algo que Beto pode recuperar. Nesse caso, usamos a mensagem $m$, que Beto terá como resultado da decriptação de $c$, e $pk$, que é uma quantidade pública. Note que ao tornar $r$ dependente de $m$, garantimos que apenas Beto pode recuperar $m$, pois será necessário usar a chave secreta $sk$ para decriptar $c$ em $m$ e recalcular $r=G(m, pk)$. Além disso, geramos $k=H(m,c)$, que será a chave de sessão que Beto também será capaz de calcular. Retornamos $c$, o cifrado que será enviado a Beto, e $k$.
 
 Na função Decaps, executada por Beto, primeiramente geramos uma falsa chave de sessão $\tilde k = H(\sigma, c)$. Essa chave falsa será retornada em caso de rejeição, ou seja, de erro na função, de forma que um adversário que provoca o erro não consegue perceber que um erro de fato aconteceu. Essa característica se chama \textbf{rejeição implícita} e é uma proteção contra ataques como o ataque Bleichenbacher e ataques sobre falhas de decriptação. A chave de rejeição é calculada com base no segredo aleatório $\sigma$, de forma que ela não pode ser recalculada por um adversário. Caso contrário, por exemplo se a chave falsa fosse $H(c)$ apenas, o adversário poderia usar a função hash pública $H$ e o texto cifrado $c$ que ele próprio enviou para decapsulamento para reproduzir $H(c)$ e detectar a rejeição. Ademais, a chave de rejeição depende de $c$, o que significa que entradas de cifrados diferentes geram chaves de rejeição independentes, mesmo se o segredo aleatório $\sigma$ for permanente entre elas. Além de imitar o comportamento de chaves de sessão reais, isso é importante pois, caso contrário, por exemplo se a chave de rejeição fosse $H(\sigma)$ apenas, o decapsulamento de dois cifrados arbitrários ambos resultariam na chave de rejeição $H(\sigma)$, permitindo a detecção da rejeição de ambas.
 
-A mensagem legível $m$ então é recuperada pelo algoritmo de decriptação do PKE. Caso essa decriptação falhe, o que é indicado pelo símbolo $\bot$ na Figura \ref{fo}, retornamos a chave de rejeição $\tilde k$. Então, recalculamos a aleatoriedade $r = G(m, pk)$ e reencriptamos $m$ no cifrado $c'$ usando a chave pública $pk$ e a aleatoriedade $r$. Esse valor deve ser igual a $c$, o cifrado recebido. Caso contrário, o cifrado foi alterado ou gerado por um meio alternativo que não a função Encaps, então retornamos a chave de rejeição $\tilde k$. Por fim, caso não haja rejeição até aqui, geramos a chave de sessão $k = H(m,c)$ e retornamos.
+A mensagem legível $m$ então é recuperada pelo algoritmo de decriptação do PKE. Caso essa decriptação falhe, o que é indicado pelo símbolo $\bot$, retornamos a chave de rejeição $\tilde k$. Então, recalculamos a aleatoriedade $r = G(m, pk)$ e reencriptamos $m$ no cifrado $c'$ usando a chave pública $pk$ e a aleatoriedade $r$. Esse valor deve ser igual a $c$, o cifrado recebido. Caso contrário, o cifrado foi alterado ou gerado por um meio alternativo que não a função Encaps, então retornamos a chave de rejeição $\tilde k$. Por fim, caso não haja rejeição até aqui, geramos a chave de sessão $k = H(m,c)$ e retornamos.
 
 Uma vez que, executado o protocolo sem falha de decriptação, tanto Alice quanto Beto possuem a mesma chave de sessão $k \in \{0,1\}^{256}$, essa chave pode ser utilizada em um DEM para garantir comunicação segura e eficiente.
 
@@ -608,6 +638,8 @@ $$
 \end{pmatrix}.
 $$
 
+Outras codificações diferentes são chamadas \textbf{representantes} da codificação principal. O representante principal é o que é de fato utilizado numa implementação, pois os vetores mensagem em esquemas de reticulados devem ser elementos de $\mathbb{Z}_q^n$. Outro representante particularmente importante é o que tem coordenadas contidas em $[ -\lfloor q/2 \rfloor, \lceil q/2 \rceil ]$, que chamamos de representante centrado. Qualquer representante pode ser reduzido a seu representante centrado pela operação módulo centrado, que será definida formalmente mais abaixo.
+
 % será que peso é o melhor termo? Se fosse um peso teriamos 0<=beta<1 né.
 
 \paragraph{Não-linearidade.} Conforme proposto na motivação, este código é uma generalização do código original presente no ML-KEM e, mais especificamente, é exatamente o mesmo código quando $q=3329$ e $\beta = 0$. Por conta disso, os Minal Codes herdam a não-linearidade da codificação do ML-KEM. Por exemplo, supondo mensagens $\mathbf{m}_1 = \mathbf{m}_2 =(1, 0, \dots, 0)$, sua soma em $\mathbb{Z}_2^\mu$ é $\mathbf{m}_1 + \mathbf{m}_2 = (0, 0, \dots, 0)$, cuja codificação é da forma $q \mathbf{z}_s$ com $\mathbf{z}_s \in \mathbb{Z}^{\mu}$. As codificações de cada mensagem são da forma
@@ -618,8 +650,8 @@ $$
  e, portanto, sua soma é $$(\mathbf{G}\mathbf{m}_1 + q\mathbf{z}_1) + (\mathbf{G}\mathbf{m}_2 + q\mathbf{z}_2) = (2 \lfloor q/2 \rfloor, 0, \dots, 0, 2 \beta) + q \underbrace{(\mathbf{z}_1 + \mathbf{z}_2)}_{=\mathbf{z}_3}.$$ Como $q>2$ é primo e, portanto, ímpar, $2 \lfloor q/2 \rfloor = q-1$, logo, a primeira coordenada da soma é
  $$2 \lfloor q/2 \rfloor + q\mathbf{z}_3[1] = q(\mathbf{z}_3[1] + 1) - 1 \neq \mathbf{z}_s[1] \cdot q$$
  para qualquer escolha de $\mathbf{z}_1$, $\mathbf{z}_2$ e $\mathbf{z}_s$ em $\mathbb{Z}^{\mu}$.
- 
-\paragraph{Distância.} Para medir a distância entre vetores no espaço das codewords de um Minal Code, usaremos uma métrica adaptada para a aritmética modular. Para cada $c \in \mathbb{Z}_q$ defina como seu \textbf{módulo centrado} $c' = c \text{ mod}^\pm q$ o único elemento $c' \in \mathbb{Z}$ tal que $c' \equiv c \text{ mod }q$ e $-\lfloor (q-1)/2 \rfloor \leq c' \leq \lceil (q-1)/2 \rceil$. Na prática, supondo $q = 3329$, esse é o único inteiro em $[-1664 , 1664]$ que é congruente a $c$.
+
+\paragraph{Distância.} Para medir a distância entre vetores no espaço das codewords de um Minal Code, usaremos uma métrica adaptada para a aritmética modular. Para cada $c \in \mathbb{Z}_q$ defina como seu \textbf{módulo centrado} $c' = c \text{ mod}^\pm q$ o único elemento $c' \in \mathbb{Z}$ tal que $c' \equiv c \text{ mod }q$ e $-\lfloor (q-1)/2 \rfloor \leq c' \leq \lceil (q-1)/2 \rceil$. Na prática, supondo $q = 3329$, esse é o único inteiro em $[-1664 , 1664]$ que é congruente a $c$. Analogamente, definimos o módulo centrado $\mathbf{c} \text{ mod}^\pm q$ de um vetor $\mathbf{c} \in \mathbb{Z}_q^\mu$ simplesmente aplicando a operação de módulo centrado em cada coordenada.
 
 A partir deste módulo, definimos a distância entre dois elementos $\mathbf{c}_1,\mathbf{c}_2 \in \mathbb{Z}_q^\mu$ como $\text{dist}_q(\mathbf{c}_1,\mathbf{c}_2) =  ||(\mathbf{c}_1 - \mathbf{c}_2) \text{ mod}^\pm q||$. O uso dessa métrica significa que, se $\mu=1$, os pontos com maior norma entre $0$ e $q-1$ são exatamente $(q-1)/2$ e $(q+1)/2$, o que reflete o fato de que pontos maiores que $(q+1)/2$ estão mais próximos de $q \equiv 0 \text{ mod }q$ e, portanto, devem ter norma menor no contexto da aritmética modular. Essa noção se estende para $\mathbb{Z}_q^\mu$ com $\mu > 1$, resultando em uma métrica que leva em conta a modularidade do espaço.
 
@@ -630,7 +662,16 @@ Dada esta definição, o tipo de decodificação mais natural é: dado um vetor 
 \hfill $\square$
 \vspace{0.5cm}
 
-Dada uma mensagem $\mathbf{m}$ e sua codificação $\mathbf{c}$, os vetores $\mathbf{t}$ que serão decodificados corretamente em $\mathbf{m}$ por este método formam uma bola centrada em $\mathbf{c}$ cujo raio é metade da menor distância entre $\mathbf{c}$ e suas codewords vizinhas. Essa região é denominada \textbf{região de decodificação}. É fácil ver que, dentre os raios dessas bolas, o raio mínimo é metade da distância mínima entre codewords. Dessa maneira, a distância mínima entre codewords, formalmente definida abaixo, é a medida padrão de eficácia de um código, pois uma distância mínima maior resulta em regiões de decodificação maiores e, portanto, mais possibilidades de vetores errôneos que serão decodificados corretamente.
+Dada uma mensagem $\mathbf{m}$, sua codificação $\mathbf{c}$ e um vetor $\mathbf{t} = \mathbf{c} + \mathbf{e}$, podemos garantir que $\mathbf{t}$ será decodificado em $\mathbf{c}$ corretamente com base no peso de $\mathbf{e}$ se $\mathbf{t}$ está contido em uma bola centrada em $\mathbf{c}$ cujo raio é metade da menor distância entre $\mathbf{c}$ e suas codewords vizinhas. Chamamos essa região de \textbf{bola de decodificação} e ela é relevante pois, durante uma análise de segurança, o peso de $\mathbf{e}$ é o fator sobre o qual temos informação. Note que as bolas de decodificação estão contidas mas em geral não são iguais às regiões totais de decodificação correta do código: essas regiões, chamadas células de Voronoi, contém também vetores que serão corrigidos corretamente, por mais que o peso do erro introduzido não garanta isso.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{/home/luajaz/code/tcc/texto/figures/bolas_e_voronoi.png}
+    \caption{\centering Bolas de decodificação e células de Voronoi de um Minal Code 2D. Confecção própria.}
+    \label{fig:bolas_e_voronoi}
+\end{figure}
+
+É fácil ver que, dentre os raios das bolas de decodificação, o raio mínimo é metade da distância mínima entre codewords. Dessa maneira, a distância mínima entre codewords, formalmente definida abaixo, é a medida padrão de eficácia de um código, pois uma distância mínima maior resulta em bolas de decodificação maiores e, portanto, mais possibilidades de vetores errôneos que podemos garantir que serão decodificados corretamente.
 
 \paragraph{Definição 3 (distância mínima).} A \textbf{distância mínima} de um Minal Code $\mu$-dimensional $\mathcal{M}$, denotada $\text{dist}(\mathcal{M})$ é a menor distância entre codewords de $\mathcal{M}$. Formalmente:
 $$\text{dist}(\mathcal{M}) = \text{min}\{\text{dist}_q(\mathbf{c}_1,\mathbf{c}_2) : \mathbf{c}_1,\mathbf{c}_2 \in \mathcal{M} \text{ e } \mathbf{c}_1 \neq \mathbf{c}_2\}$$
@@ -642,21 +683,59 @@ $$\text{dist}(\mathcal{M}) = \text{min}\{\text{dist}_q(\mathbf{G}\mathbf{m}_1,\m
 
 \subsection{Personalização}
 
-Dada a medida de eficácia definida acima, pode ser tentador escolher o parâmetro $\beta$ que torne a distância mínima do código resultante a maior possível e, portanto, regiões de decodificação maiores. De fato, essa escolha se mostra a ideal para o caso em que o vetor erro é um ruído gaussiano, mas o erro $\Delta m = \langle \mathbf{e}, \mathbf{r} \rangle - \langle \mathbf{s}, \mathbf{e}_1 + \Delta \mathbf{u} \rangle + \mathbf{e}_2 + \Delta v$ introduzido no ML-KEM é uma soma de ruídos com natureza aproximadamente gaussiana, vinda do termo $\langle \mathbf{e}, \mathbf{r} \rangle - \langle \mathbf{s}, \mathbf{e}_1 + \Delta \mathbf{u} \rangle + \mathbf{e}_2 $, e de natureza aproximadamente uniforme, vinda do termo $\Delta v$.
+Dada a medida de eficácia definida acima, pode ser tentador escolher o parâmetro $\beta$ que torne a distância mínima do código resultante a maior possível e, portanto, gere bolas de decodificação maiores. De fato, essa escolha se mostra a ideal para o caso em que o vetor erro é um ruído uniforme, mas o erro $\Delta m = \langle \mathbf{e}, \mathbf{r} \rangle - \langle \mathbf{s}, \mathbf{e}_1 + \Delta \mathbf{u} \rangle + \mathbf{e}_2 + \Delta v$ introduzido no ML-KEM é uma soma de ruídos com natureza aproximadamente gaussiana, vinda do termo $\langle \mathbf{e}, \mathbf{r} \rangle - \langle \mathbf{s}, \mathbf{e}_1 + \Delta \mathbf{u} \rangle + \mathbf{e}_2 $, e de natureza aproximadamente uniforme, vinda do termo $\Delta v$.
 
-A distribuição resultante do erro é aproximadamente uma convolução entre distribuições uniforme e binomial, o que resulta em uma binomial ``achatada'', isso é, com curvas de nível com formato de quadrado arredondado. Chamaremos de ``perfil do erro'' o formato das curvas de nível da distribuição da sua distribuição.
+A distribuição resultante é aproximadamente uma convolução entre distribuições uniforme e binomial, o que resulta em uma binomial ``achatada'', isso é, com curvas de nível com formato de quadrado arredondado. Chamaremos de ``perfil do erro'' o formato das curvas de nível da distribuição da sua distribuição.
 
-Uma observação importante sobre o perfil do erro introduzido no ML-KEM é que ele pode ser aproximado por bolas sobre diferentes normas-$p$. Por conta deste perfil especial no erro do ML-KEM, faz sentido considerar regiões de decodificação que o reflitam: bolas com $p=2$ resultam nas regiões de decodificação esféricas discutidas anteriormente, enquanto bolas com valores maiores de $p$ resultam em regiões de decodificação cada vez mais quadradas.
+Uma observação importante sobre o perfil do erro introduzido no ML-KEM é que ele pode ser aproximado por bolas sobre diferentes normas-$p$. Por conta deste perfil especial, faz sentido considerar bolas de decodificação que o reflitam: bolas com $p=2$ resultam no formato esférico discutido anteriormente, enquanto valores maiores de $p$ resultam em bolas de decodificação cada vez mais quadradas.
 
-É possível observar empiricamente que, dentre os parâmetros do ML-KEM, o principal responsável pelo perfil do erro é o parâmetro de compressão $d_v$, o que se dá pelo fato de que um parâmetro $d_v$ maior implica em um ruído maior resultante da compressão (mais precisamente um termo $\Delta v$ de maior módulo), o que torna o componente uniforme do ruído mais significativo. 
+\begin{comment}
+É possível observar empiricamente que, dentre os parâmetros do ML-KEM, o principal responsável pelo perfil do erro é o parâmetro de compressão $d_v$, o que se dá pelo fato de que um parâmetro $d_v$ menor implica em um ruído maior resultante da compressão (mais precisamente um termo $\Delta v$ de maior módulo), o que torna o componente uniforme do ruído mais significativo. 
+\end{comment}
 
-% Figuras com convoluções entre binomiais e uniformes para ilustrar. Talvez usar a própria distribuição do ML-KEM? Só se não der horrores de trabalho
+A Figura \ref{fig:perfil} mostra convoluções entre distribuições binomiais e uniformes junto das bolas sob a norma-$p$ que melhor aproximam sua curva de nível e uma vista superior para comparação. A distribuição apresentada é a dada por $\alpha \mathcal{D}_\text{unif}([-1,1]^2) + (1-\alpha)\mathcal{D}_\text{binom}(n=15, p=0.5)$, as curvas de nível são destacas em vermelho e as bolas sob a norma-$p$ em branco. 
 
-Note que encontrar o código com maior distância mínima e, portanto, o melhor para ruídos gaussianos, com perfil esférico, é equivalente a encontrar o parâmetro $\beta$ tal que as regiões de decodificação sob a norma-$p$ em torno de cada codeword estão melhor empacotadas em $\mathbb{Z}^\mu$ com $p=2$. Da mesma maneira, o código sem nenhum acoplamento entre coordenadas, ou seja, com $\beta = 0$, é ideal para correção de ruído uniforme, com perfil quadrado, e também o que melhor empacota as regiões de decodificação sob a norma-$p$ com $p=\infty$.
+% Eu usei uma distribuição binomial qualquer, só ajustando alpha pra bater com o p. Todo: fazer certinho de acordo com a distribuição 2D do Kyber em https://www.iacr.org/tches/2025/a23/ (iacr ta down no momento)
 
-Analogamente, o mesmo pode ser feito para valores de $p$ intermediários: dada uma distribuição de ruído aproximadamente igual à convolução entre uma distribuição binomial e uma uniforme, o parâmetro $\beta$ mais adequado será o que melhor empacota as regiões de decodificação dadas pela norma-$p$ que melhor aproxima o perfil do ruído em questão.
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=0.75\linewidth]{/home/luajaz/code/tcc/texto/figures/perfil_p_9_45_1.png}\\[2pt]
+        \includegraphics[width=0.5\linewidth]{/home/luajaz/code/tcc/texto/figures/perfil_p_9_45_2.png}
+        \caption{\centering $p=9.45 , \alpha=0.80$}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=0.75\linewidth]{/home/luajaz/code/tcc/texto/figures/perfil_p_3_6_1.png}\\[2pt]
+        \includegraphics[width=0.5\linewidth]{/home/luajaz/code/tcc/texto/figures/perfil_p_3_6_2.png}
+        \caption{\centering $p=3.60 , \alpha=0.48$}
+    \end{subfigure}
+\end{figure}
+\begin{figure}[H]
+    \ContinuedFloat
+    \centering
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=0.75\linewidth]{/home/luajaz/code/tcc/texto/figures/perfil_p_2_29_1.png}\\[2pt]
+        \includegraphics[width=0.5\linewidth]{/home/luajaz/code/tcc/texto/figures/perfil_p_2_29_2.png}
+        \caption{\centering $p=2.29 , \alpha=0.25$}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=0.75\linewidth]{/home/luajaz/code/tcc/texto/figures/perfil_p_2_05_1.png}\\[2pt]
+        \includegraphics[width=0.5\linewidth]{/home/luajaz/code/tcc/texto/figures/perfil_p_2_05_2.png}
+        \caption{\centering $p=2.05 , \alpha=0.15$}
+    \end{subfigure}
+    \caption{\centering Convoluções entre distribuições binomiais e uniformes e as normas-$p$ sob as quais a bola aproxima sua curva de nível. \\ Confecção própria.}
+    \label{fig:perfil}
+\end{figure}
 
-A Figura \ref{fig:empacot} ilustra esse conceito para alguns valores de $p$. O gráfico interativo utilizado está disponível em \url{https://www.desmos.com/calculator/kpfhvnuvde}.
+Note que encontrar o código com maior distância mínima e, portanto, o melhor para ruídos gaussianos, com perfil esférico, é equivalente a encontrar o parâmetro $\beta$ tal que as bolas de decodificação sob a norma-$p$ com $p=2$ em torno de cada codeword estão melhor empacotadas em $\mathbb{Z}^\mu$. Da mesma maneira, o código sem nenhum acoplamento entre coordenadas, ou seja, com $\beta = 0$, é ideal para correção de ruído uniforme, com perfil quadrado, e também o que melhor empacota as bolas de decodificação sob a norma-$p$ com $p=\infty$.
+
+Analogamente, o mesmo pode ser feito para valores de $p$ intermediários: dada uma distribuição de ruído aproximadamente igual à convolução entre distribuições binomial e uniforme, o parâmetro $\beta$ mais adequado para este ruído será o que melhor empacota as bolas de decodificação dadas pela norma-$p$ que melhor aproxima o perfil do ruído em questão. Isso também é equivalente a encontrar o parâmetro $\beta$ que resulta na maior distância mínima do código sobre a métrica $\text{dist}_q^p(\mathbf{c}_1,\mathbf{c}_2) =  ||(\mathbf{c}_1 - \mathbf{c}_2) \text{ mod}^\pm q||_p$.
+
+As Figuras \ref{fig:empacot_2d} e \ref{fig:empacot_3d} ilustram esse conceito para alguns valores de $p$ no caso 2D e 3D. Os gráficos interativos utilizados estão disponíveis em \url{https://www.desmos.com/calculator/kpfhvnuvde} e \url{https://www.desmos.com/3d/ehx3cnemyt}.
 
 % Figura com empacotamento ideal para p=2, p=infty e p's intermediários
 \begin{figure}[H]
@@ -666,19 +745,20 @@ A Figura \ref{fig:empacot} ilustra esse conceito para alguns valores de $p$. O g
         \includegraphics[width=\linewidth]{/home/luajaz/code/tcc/texto/figures/empacot_p_2.png}
         \captionsetup{singlelinecheck=off}
         \caption{\centering $p=2 , \beta = 446$}
-        \label{fig:empacot_p_2}
     \end{subfigure}
     \begin{subfigure}[b]{0.33\textwidth}
         \centering
         \includegraphics[width=\linewidth]{/home/luajaz/code/tcc/texto/figures/empacot_p_3.png}
         \caption{\centering $p=3 , \beta = 339$}
-        \label{fig:empacot_p_3}
     \end{subfigure}
+\end{figure}
+\begin{figure}[H]
+    \ContinuedFloat
+    \centering
     \begin{subfigure}[b]{0.33\textwidth}
         \centering
         \includegraphics[width=\linewidth]{/home/luajaz/code/tcc/texto/figures/empacot_p_10.png}
         \caption{\centering $p=10 , \beta = 111$}
-        \label{fig:empacot_p_10}
     \end{subfigure}
     \begin{subfigure}[b]{0.33\textwidth}
         \centering
@@ -686,13 +766,140 @@ A Figura \ref{fig:empacot} ilustra esse conceito para alguns valores de $p$. O g
         \caption{\centering $p=\infty , \beta = 0$}
         \label{fig:empacot_p_infty}
     \end{subfigure}
-    \caption{\centering Melhores parâmetros $\beta$ resultando no empacotamento ideal das regiões de decodificação segundo a norma-$p$ para Minal Codes 2D. \\ Confecção própria.}
-    \label{fig:empacot}
+    \caption{\centering Melhores parâmetros $\beta$ resultando no empacotamento ideal das bolas de decodificação segundo a norma-$p$ para Minal Codes 2D. \\ Confecção própria.}
+    \label{fig:empacot_2d}
 \end{figure}
 
-Essa observação nos leva a um método geral para se obter um parâmetro $\beta$ personalizado para uma distribuição de erro específica se baseando apenas na sua distribuição em uma dimensão. Esse método é relevante pois calcular a distribuição conjunta exata do erro para dimensões maiores de 2 é, em geral, difícil.
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{/home/luajaz/code/tcc/texto/figures/empacot_3d_p_2.png}
+        \captionsetup{singlelinecheck=off}
+        \caption{\centering $p=2 , \beta = 890$}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{/home/luajaz/code/tcc/texto/figures/empacot_3d_p_3.png}
+        \caption{\centering $p=3 , \beta = 500$}
+    \end{subfigure}
+\end{figure}
+\begin{figure}[H]
+    \ContinuedFloat
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{/home/luajaz/code/tcc/texto/figures/empacot_3d_p_5.png}
+        \caption{\centering $p=5 , \beta = 323$}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{/home/luajaz/code/tcc/texto/figures/empacot_3d_p_10.png}
+        \caption{\centering $p=10 , \beta = 168$}
+    \end{subfigure}
+    \caption{\centering Melhores parâmetros $\beta$ resultando no empacotamento ideal das bolas de decodificação segundo a norma-$p$ para Minal Codes 3D. \\ Confecção própria.}
+    \label{fig:empacot_3d}
+\end{figure}
 
-\paragraph{Personalização usando normas-$p$:} 
+\paragraph{Personalização usando normas-$p$.} Essa observação nos leva a um método geral para se obter um parâmetro $\beta$ personalizado para uma distribuição de erro específica se baseando apenas na sua distribuição em uma dimensão. Esse método é relevante pois calcular a distribuição conjunta exata do erro para dimensões maiores que 2 é, em geral, difícil.
+
+Dada uma DFR alvo $2^{-\kappa}$, o procedimento geral para se obter um bom valor de $\beta$ para um Minal Code $\mu$-dimensional é:
+
+\begin{enumerate}
+    \item Calcular a distribuição $\mathcal{D}$ do ruído total introduzido na encriptação.
+    \item Construir o conjunto de pontos $P = \{ (x_1, x_2) : \mathcal{D}[x_1] \cdot \mathcal{D}[x_2] \approx 2^{-\kappa} \}$. O conjunto $P \in \mathbb{Z}^2$ aproxima a curva de nível da distribuição de erro correspondente à probabilidade de falha $2^{-\kappa}$.
+    \item Encontrar o valor de $p$ tal que a bola sob a norma-$p$ melhor aproxima o conjunto $P$.
+    \item Encontrar o valor de $\beta$ que resulta na maior distância mínima sobre a norma-$p$.
+\end{enumerate}
+
+Scripts para realização eficiente do passo 1 são disponibilizados na maior parte dos esquemas, como o ML-KEM \cite{nist_mlkem} e o Saber \cite{saber}. Note que no passo 2 assumimos que as coordenadas do erro são independentes, o que em geral não é verdade. Essa hipótese não possui consequências substanciais para a análise de segurança, pois ela só é utilizada para se obter um valor razoável de $\beta$, enquanto a análise de DFR feita posteriormente não depende dessa hipótese.
+
+Em relação ao passo 4, pode-se observar empiricamente que no caso dos Minal Codes 2D e 3D com qualquer $p$, a relação entre $\beta$ e a distância mínima do código é unimodal: conforme $\beta$ cresce, a distância mínima aumenta até atingir um pico e então decresce. Ainda não há demonstração de que essa propriedade se mantém para todo $\mu$, mas essa heurística é suficiente para se obter bons valores de $\beta$ nas dimensões em que o código se mostra mais útil.
+
+\subsection{Codificação e decodificação}
+Nessa seção iremos elaborar sobre aspectos práticos da utilização dos Minal Codes.
+
+Note, primeiramente, que a codificação de um Minal Code tem uma natureza blocada: a mensagem a ser codificada deve ser dividida em blocos de tamanho $\mu$ e cada bloco deve ser codificado independentemente, assim como foi estabelecido para a codificação original do ML-KEM na motivação. Por conta disso, para que seja feito o uso de um único código, a dimensão $\mu$ do Minal Code utilizado deve ser um divisor do tamanho $n$ da mensagem. No caso particular do ML-KEM, $n = 256 = 2^8$, o que significa que o Minal Code utilizado deve ter $\mu = 2^k$ com $1 \leq k \leq 8$.
+
+Um detalhe importante sobre a implementação dos Minal Codes é que, assim como implementações de primitivas criptográficas em geral, todos os algoritmos devem ser \textbf{isócronos}, ou seja, devem ter o mesmo tempo de execução para qualquer entrada, o que acaba proibindo controles de fluxo como \emph{ifs} e \emph{breaks}. Isso pode ter consequências em operações inesperadas: algoritmos de divisão muitas vezes não são isócronos e, a depender da configuração do compilador, multiplicações podem ser feitas utilizando controle de fluxo por questão de otimização. Essa ressalva é fundamental para evitar ataques do tipo \emph{timing attack} \cite{timing1, timing2, timing3, timing4, timing5} que extraem informação sobre as quantidades secretas do esquema através da cronometragem de suas operações.
+
+Nessa seção, iremos supor que vetores são indexados por $i=0,1,2,...$ e que valores em $\mathbb{Z}_q$ são armazenados em 2 bytes, ou seja, são do tipo \texttt{int16\_t}.
+
+\paragraph{Codificação.} O processo de codificação de um Minal Code se resume na multiplicação de cada bloco $\mathbf{m}_i = (\mathbf{m}[i\mu], ..., \mathbf{m}[(i+1)\mu - 1]) \in \mathbb{Z}_2^\mu$ da mensagem binária $\mathbf{m} \in \mathbb{Z}_2^n$ pela matriz geradora $\mathbf{G}$. Dessa maneira, a codificação é o mapa
+
+$$\begin{pmatrix} \mathbf{m}[0] \\ \vdots \\ \mathbf{m}[\mu-1] \\ \mathbf{m}[\mu] \\ \vdots \\ \mathbf{m}[2\mu-1] \\ \mathbf{m}[2\mu] \\ \vdots \\ \mathbf{m}[255] \end{pmatrix} \longmapsto
+\begin{pmatrix} \mathbf{G}\mathbf{m}_1[0] \\ \vdots \\ \mathbf{G}\mathbf{m}_1[\mu-1] \\ \mathbf{G}\mathbf{m}_2[0] \\ \vdots \\ \mathbf{G}\mathbf{m}_2[\mu-1] \\ \mathbf{G}\mathbf{m}_3[0] \\ \vdots \\ \mathbf{G}\mathbf{m}_{n / \mu}[\mu-1] \end{pmatrix}.$$
+
+O algoritmo \ref{alg:minal_encode} é uma implementação isócrona do algoritmo de codificação para Minal Codes com dimensão $\mu \in \{ 2, 4, 8 \}$, módulo $q$ e parâmetro de personalização $\beta$. Seja $\alpha = \lfloor q/2 \rfloor$ e suponha que a mensagem $\mathbf{m}$ tem $n$ bits e que a codificação $\mathbf{c}$ tenha $2n$ bytes (ou seja, é um vetor de $n$ entradas \texttt{int16\_t}).
+
+\begin{algorithm}[H]
+    \caption{Minal\_Encode($\mathbf{m}$)}
+    \label{alg:minal_encode}
+    \begin{algorithmic}[1]
+        \State $l\gets 0$
+        \For{$i=0,\dots,n/8-1$}
+        \For{$j=0,\dots,8/\mu-1$}
+            \For{$k=0,\dots,\mu-1$}
+            \State $\mathbf{mask}[k]\gets
+            -((\mathbf{m}[i]\gg(j\mu+k))\mathbin{\&}1)$
+            \EndFor
+            \For{$r=0,\dots,\mu-1$}
+            \State $\mathbf{c}[l+r(n/\mu)]\gets
+            (\alpha\mathbin{\&}\mathbf{mask}[(r+1)\bmod\mu])
+            +(\beta\mathbin{\&}\mathbf{mask}[r])$
+            \EndFor
+            \State $l\gets l+1$
+        \EndFor
+        \EndFor
+    \end{algorithmic}
+\end{algorithm}
+
+
+Nesse pseudocódigo, os índices $i$,$j$,$k$ e $l$ percorrem, respectivamente, bytes, $\mu$-uplas em cada byte, bits de cada $\mu$-upla da mensagem $\mathbf{m}$ e coeficientes da codificação $\mathbf{c}$. A linha 5 constrói, para cada bit da mensagem, uma máscara binária que vale \texttt{0xFFFF} se o bit é 1 e \texttt{0x0000} se o bit é 0. A linha 7 calcula os coeficientes da codificação através da soma dos termos $\alpha$ e $\beta$ após aplicação das máscaras correspondentes a cada bit da $\mu$-upla. Note que isso é equivalente à multiplicação dos bits por $\alpha$ e $\beta$, mas ao utilizar máscaras binárias a isocronia é garantida.
+
+Note que na linha 7 os coeficientes correspondentes a bits vizinhos da mensagem $\mathbf{m}$ são armazenados no vetor $\mathbf{c}$ de maneira distribuída pelo vetor, ou seja, com $n / \mu$ bits separando cada coeficiente. Isso será importante para a análise de segurança.
+
+\paragraph{Decodificação.} Para decodificar um vetor $\mathbf{t} \in \mathbb{Z}_q^\mu$, buscamos a mensagem $\mathbf{m}$ que minimize $\text{dist}_q(\mathbf{t}, \mathbf{Gm}) = ||(\mathbf{t} - \mathbf{Gm}) \bmod^\pm q||$ onde $\mathbf{G}$ é a matriz geradora do código. Note o uso da distância sob a norma euclideana, apesar de o processo de personalização sugerir, intuitivamente, o uso da norma-$p$ que melhor aproxima o perfil de erro. A decodificação é realizada desta maneira para possibilitar a análise de DFR e facilitar a decodificação em tempo constante, e ainda não se sabe se o uso de normas-$p$ alternativas resultariam em uma DFR melhor, o que é uma questão para trabalhos futuros.
+
+Primeiro, observamos que as coordenadas de uma codeword podem assumir exatamente quatro valores distintos: $0$, $\beta$, $\alpha$ e $\alpha + \beta$. Dessa maneira, é possível computar os quadrados dos módulos centrados das diferenças entre as coordenadas de $\mathbf{t}$ e as quatro coordenadas possíveis em codewords em uma matriz de memorização $\mu \times 4$. Abreviando $((x-y) \bmod^\pm q)^2 = \text{ms}(x,y)$, a matriz de memorização é:
+$$
+\mathbf{D}(\mathbf{t}) = \begin{bmatrix}
+    \text{ms}(\mathbf{t}[0],0) & \text{ms}(\mathbf{t}[0],\beta) & \text{ms}(\mathbf{t}[0],\alpha) & \text{ms}(\mathbf{t}[0],\beta+\alpha) \\
+    \text{ms}(\mathbf{t}[1],0) & \text{ms}(\mathbf{t}[1],\beta) & \text{ms}(\mathbf{t}[1],\alpha) & \text{ms}(\mathbf{t}[1],\beta+\alpha) \\
+    \vdots & \vdots &\vdots &\vdots \\
+    \text{ms}(\mathbf{t}[\mu-1],0) & \text{ms}(\mathbf{t}[\mu-1],\beta) & \text{ms}(\mathbf{t}[\mu-1],\alpha) & \text{ms}(\mathbf{t}[\mu-1],\beta+\alpha)
+\end{bmatrix}
+$$
+
+O uso dessa matriz de memorização reduz o número de multiplicações de $\mu 2^\mu$ para $4\mu$.
+
+\begin{algorithm}[H]
+    \caption{Minal\_Decode($\mathbf{t}$)}
+    \label{alg:minal_decode}
+    \begin{algorithmic}[1]
+        \State $\mathsf{v}[0..3]\gets
+        \bigl(0,\ \beta,\ \alpha,\ (\alpha+\beta)\bmod^{\pm}q\bigr)$
+        \For{$i=0,\dots,\mu-1$}
+            \For{$j=0,\dots,3$}
+                \State $\mathsf{D}[i][j]\gets
+                \mathrm{centered\_mod\_sqr}\bigl(\mathbf{t}[i]-\mathsf{v}[j]\bigr)$
+            \EndFor
+        \EndFor
+        \State $m\gets\infty$
+        \For{$s=0,\dots,2^{\mu}-1$}
+            \State $d^2\gets\displaystyle\sum_{r=0}^{\mu-1}
+            \mathsf{D}\bigl[r][\mathsf{CW}[s][r]\bigr]$
+            \State $m\gets
+            \mathrm{secure\_min}\bigl((d^2\ll\mu)\mathbin{|}s,\ m\bigr)$
+        \EndFor
+        \State \Return $m\mathbin{\&}(2^{\mu}-1)$
+    \end{algorithmic}
+\end{algorithm}
+
+O tempo de execução deste algoritmo cresce exponencialmente com o aumento de $\mu$
+por conta do loop na linha 6, mas o seu desempenho é comparável ao estado-da-arte de decodificadores em outros KEMs pós-quânticos.
+
+\subsection{Segurança}
 
 
 \section{Além dos Minal Codes}
