@@ -24,6 +24,9 @@
 %% \cupdot
 \usepackage{MnSymbol}
 
+%% \newcommand{\Pr}{\text{Pr}}
+\newcommand{\Pprod}{\mathcal{P}_{\text{prod}}}
+
 \definecolor{codegreen}{rgb}{0,0.6,0}
 \definecolor{codegray}{rgb}{0.5,0.5,0.5}
 \definecolor{codepurple}{rgb}{0.58,0,0.82}
@@ -864,42 +867,156 @@ Note que na linha 7 os coeficientes correspondentes a bits vizinhos da mensagem 
 Primeiro, observamos que as coordenadas de uma codeword podem assumir exatamente quatro valores distintos: $0$, $\beta$, $\alpha$ e $\alpha + \beta$. Dessa maneira, é possível computar os quadrados dos módulos centrados das diferenças entre as coordenadas de $\mathbf{t}$ e as quatro coordenadas possíveis em codewords em uma matriz de memorização $\mu \times 4$. Abreviando $((x-y) \bmod^\pm q)^2 = \text{ms}(x,y)$, a matriz de memorização é:
 $$
 \mathbf{D}(\mathbf{t}) = \begin{bmatrix}
-    \text{ms}(\mathbf{t}[0],0) & \text{ms}(\mathbf{t}[0],\beta) & \text{ms}(\mathbf{t}[0],\alpha) & \text{ms}(\mathbf{t}[0],\beta+\alpha) \\
-    \text{ms}(\mathbf{t}[1],0) & \text{ms}(\mathbf{t}[1],\beta) & \text{ms}(\mathbf{t}[1],\alpha) & \text{ms}(\mathbf{t}[1],\beta+\alpha) \\
+    \text{ms}(\mathbf{t}[0],0) & \text{ms}(\mathbf{t}[0],\beta) & \text{ms}(\mathbf{t}[0],\alpha) & \text{ms}(\mathbf{t}[0],\alpha+\beta) \\
+    \text{ms}(\mathbf{t}[1],0) & \text{ms}(\mathbf{t}[1],\beta) & \text{ms}(\mathbf{t}[1],\alpha) & \text{ms}(\mathbf{t}[1],\alpha+\beta) \\
     \vdots & \vdots &\vdots &\vdots \\
-    \text{ms}(\mathbf{t}[\mu-1],0) & \text{ms}(\mathbf{t}[\mu-1],\beta) & \text{ms}(\mathbf{t}[\mu-1],\alpha) & \text{ms}(\mathbf{t}[\mu-1],\beta+\alpha)
+    \text{ms}(\mathbf{t}[\mu-1],0) & \text{ms}(\mathbf{t}[\mu-1],\beta) & \text{ms}(\mathbf{t}[\mu-1],\alpha) & \text{ms}(\mathbf{t}[\mu-1],\alpha+\beta)
 \end{bmatrix}
 $$
 
-O uso dessa matriz de memorização reduz o número de multiplicações de $\mu 2^\mu$ para $4\mu$.
+O uso dessa matriz de memorização reduz o número de multiplicações no algoritmo de $\mu 2^\mu$ para $4\mu$. 
+
+O Algoritmo \ref{alg:minal_decode} é uma implementação isócrona do algoritmo de decodificação nas mesmas condições do algoritmo anterior. Seja $\mathrm{int\_to\_cw}$ uma função que retorna a codeword correspondente à mensagem dada pela expansão binária de um inteiro. Por exemplo, para $\mu=4$, a expansão binária de 5 é $(0,1,0,1)$, cuja codificação é $(\beta, \alpha, \beta, \alpha)$, então $\mathrm{int\_to\_cw}(5) = (\beta, \alpha, \beta, \alpha)$. Seja também $\mathrm{secure\_min}$ uma função mínimo isócrona.
 
 \begin{algorithm}[H]
     \caption{Minal\_Decode($\mathbf{t}$)}
     \label{alg:minal_decode}
     \begin{algorithmic}[1]
-        \State $\mathsf{v}[0..3]\gets
+        \State $\mathbf{v}[0..3]\gets
         \bigl(0,\ \beta,\ \alpha,\ (\alpha+\beta)\bmod^{\pm}q\bigr)$
         \For{$i=0,\dots,\mu-1$}
             \For{$j=0,\dots,3$}
-                \State $\mathsf{D}[i][j]\gets
-                \mathrm{centered\_mod\_sqr}\bigl(\mathbf{t}[i]-\mathsf{v}[j]\bigr)$
+                \State $\mathsf{D}[i][j]\gets (\mathbf{t}[i]-\mathbf{v}[j]) \bmod^\pm q)^2$
             \EndFor
         \EndFor
         \State $m\gets\infty$
         \For{$s=0,\dots,2^{\mu}-1$}
-            \State $d^2\gets\displaystyle\sum_{r=0}^{\mu-1}
-            \mathsf{D}\bigl[r][\mathsf{CW}[s][r]\bigr]$
+            \State $d \gets\displaystyle\sum_{r=0}^{\mu-1}
+            \mathbf{D} [r] \cdot \mathrm{int\_to\_cw}(s)[r]$
             \State $m\gets
-            \mathrm{secure\_min}\bigl((d^2\ll\mu)\mathbin{|}s,\ m\bigr)$
+            \mathrm{secure\_min}\bigl((d\ll\mu)\mathbin{|}s,\ m\bigr)$
         \EndFor
         \State \Return $m\mathbin{\&}(2^{\mu}-1)$
     \end{algorithmic}
+    \label{alg:minal_decode}
 \end{algorithm}
 
-O tempo de execução deste algoritmo cresce exponencialmente com o aumento de $\mu$
-por conta do loop na linha 6, mas o seu desempenho é comparável ao estado-da-arte de decodificadores em outros KEMs pós-quânticos.
+Na linha 1, guardamos as coordenadas possíveis em codewords discutidas anteriormente em um vetor $\mathbf{v}$. As linhas 2 a 4 constroem a matriz de memorização $\mathbf{D}(\mathbf{t})$. A linha 5 declara uma variável $m$ para armazenar informações sobre a melhor decodificação encontrada em tempo de execução. O contador $s$ declarado na linha 6 irá percorrer todas as mensagens binárias possíveis, se tratando de um índice cuja mensagem correspondente é sua expansão binária. Para cada índice $s$, a linha 7 calcula o quadrado da distância entre a codeword correspondente e o vetor $\mathbf{t}$ usando a matriz de memorização.
 
-\subsection{Segurança}
+A linha 8 faz a comparação entre a codificação da mensagem atual dada por $s$ e a melhor encontrada até então. A expressão $(d\ll\mu)\mathbin{|}s$ resulta em um vetor com os bits de $d$ nos bits mais significativos (a distância ao quadrado, métrica de comparação principal) seguido dos bits da própria codeword. Dessa maneira, as codewords são comparadas por menor distância ao quadrado até o vetor $\mathbf{t}$ e os próprios bits da mensagem são usados para desempate. Como resultado, entre duas codewords com a mesma distância a $\mathbf{t}$, a que provém de uma mensagem com menor índice é retornada.
+
+Por fim, a linha 9 retorna apenas a parte armazenada do índice, que é correspondente à mensagem de decodificação por sua expansão binária.
+
+O tempo de execução deste algoritmo cresce exponencialmente com o aumento de $\mu$
+por conta do loop na linha 6, mas o seu desempenho é comparável ao de decodificadores do estado-da-arte em outros KEMs pós-quânticos.
+
+\subsection{Probabilidade de falha de decodificação}
+Por construção, os erros gerados em um esquema baseado em reticulados são aleatórios, então sempre existe a possibilidade do erro total inserido na mensagem durante o processo de encriptação seja maior do que o limite de correção do código utilizado, o que resulta numa falha de decodificação. Esse evento de falha apresenta um risco de segurança, então o controle de sua probabilidade de ocorrência é vital para a escolha de parâmetros do esquema.
+
+Nessa sessão, analisaremos a probabilidade de falha de decodificação (DFR) dos Minal Codes quando usados no ML-KEM nos casos 2D e 4D, enquanto uma análise sobre casos 8D em diante ainda não foram realizadas. O procedimento descrito aqui é particular ao ML-KEM, mas pode ser estendido para outros esquemas baseados em códigos como o Saber e o NewHope. A extensão dessa análise para o caso 8D e para outros esquemas são deixadas para trabalhos futuros.
+
+Considere o polinômio de ruído total introduzido na encriptação do ML-KEM: $$\Delta m = \langle \mathbf{e}, \mathbf{r} \rangle - \langle \mathbf{s}, \mathbf{e}_1 + \Delta \mathbf{u} \rangle + \mathbf{e}_2 + \Delta v.$$ Podemos fazer duas observações importantes: (i) os coeficientes de $e_2$ e de $\Delta v$ são, por definição, independentes, pois $e_2$ é escolhido de acordo com a CBD $\mathcal{B}_{\eta 2}$ e $\Delta v$ é o erro resultante da descompressão do vetor $v$ e (ii) não se pode assumir o mesmo sobre os coeficientes dos polinômios resultantes de $\langle \mathbf{e}, \mathbf{r} \rangle$ e $\langle \mathbf{s}, \mathbf{e}_1 + \Delta \mathbf{u} \rangle$ pois seus elementos são somas de produtos de polinômios e assumir que os coeficientes desses polinômios são independentes pode levar à subestimação da DFR \cite{danvers2019}.
+
+\paragraph{Distribuição conjunta do polinômio de ruído.} A estratégia para calcular a distribuição conjunta dos coeficientes do polinômio de ruído $\Delta m$ se resume em separar as coordenadas do polinômio de tal maneira que a distribuição conjunta de uma fração de seus coeficientes possa ser caracterizada por uma convolução de distribuições independentes. Mais precisamente, vamos caracterizar a distribuição
+$$\Pr(\Delta \mathbf{m}[i, i+ n/2, ... , i+ (\mu-1)n/2])$$
+o que pode usado para calcular a DFR de Minal Codes $\mu$-dimensionais sem hipóteses de independência adicionais.
+
+Primeiro, provaremos o resultado principal que permite a caracterização das distribuições.
+
+\paragraph{Lema 1.} Sejam $n$ e $\mu$ potências de dois com $1<\mu<n$, $a, b \in R_{q,n} = \mathbb{Z}_q[x]/(x^n + 1)$ dois polinômios aleatórios de grau $<n$\footnote{Em outras palavras, que podem ser representados por um vetor de $n$ coeficientes.} onde os coeficientes de $a$ provém de uma distribuição qualquer $\mathcal{D}_1$ e os coeficientes de $b$ provém de uma distribuição simétrica  $\mathcal{D}_2$. Seja $c=ab \in R_{q,n}$ seu produto e defina $\nu = n/\mu$. Então a distribuição dos $\mu$ coeficientes de $c$ associados aos termos $x^{i\nu}$ com $i=0,1,...,\mu-1$ 
+$$\mathcal{P}_n = \Pr(c[0,\nu, 2\nu, ..., (\mu - 1)\nu])$$
+pode ser escrita como a convolução $\mathcal{P}_n = \mathcal{P}_{n/2} + \mathcal{P}_{n/2}$, sendo que
+$$\mathcal{P}_{n/2} = \Pr(c'[0,\nu', 2\nu', ..., (\mu - 1)\nu'])$$
+onde $\nu' = \nu/2 = n/(2\mu)$ e $c'$ é o produto de dois polinômios $a',b' \in R_{q, n/2} = \mathbb{Z}_q[x]/(x^{n/2} + 1)$ com coeficientes amostrados de $\mathcal{D}_1$ e $\mathcal{D}_2$, respectivamente.
+
+\vspace{0.5cm}
+
+\emph{Prova.} Primeiramente, defina $\texttt{poly\_to\_vec}$ a função que retorna um vetor com os coeficientes de um polinômio:
+$$\texttt{poly\_to\_vec}(p) = (p_0, p_1, ..., p_{n-1})$$
+e $\texttt{negashift}_i$ a função que retorna o vetor com a $i$-ésima coluna da matriz negacíclica gerada pelo vetor de coeficientes de um polinômio:
+$$\texttt{negashift}_i(p) = (p_i, p_{i-1}, ..., p_0, -p_{n-1}, -p_{n-2}, ..., -p_{i+1}).$$
+
+Nesse caso, por conta da natureza negacíclica de $R_q$, podemos escrever
+$$\texttt{poly\_to\_vec}(a \cdot b)[i] = \langle \texttt{poly\_to\_vec}(a), \texttt{negashift}_i(b) \rangle.$$
+
+Em outras palavras, o $i$-ésimo coeficiente de $c$ será dado por
+$$c_i = a_0 b_i + a_1 b_{i-1} + ... + a_i b_0 - a_{i+1} b_{n-1} - a_{i+2} b_{n-2} - ... - a_{n-1} b_{i+1}.$$
+
+Note que os índices dos coeficientes de $a$ e $b$ somam $i$ em cada termo positivo, justamente pois são os coeficientes de cada polinômio cujo produto dos termos gerou um fator $x^i$. Por outro lado, os índices somam $n+i$ em cada termo negativo, pois são os coeficientes de cada polinômio cujo produto dos termos gerou um fator $x^{n+i}$ que, em $R_{q,n}$, é reduzido para o grau $i$ com uma troca de sinal, já que $x^n = -1$.
+
+Seja $\mathbf{a} = \texttt{poly\_to\_vec}(a)$ e $\mathbf{b} = \texttt{negashift}_0(b)$. Note que $\mathcal{D}_2$ é uma distribuição simétrica, ou seja, invariante por sinal. Dessa maneira, $\mathbf{b} = \texttt{negashift}_0(b)$ e $\texttt{poly\_to\_vec}(b)$ possuem a mesma distribuição.
+
+Como $\mu$ divide $n$, $\mathbf{a}$ e $\mathbf{b}$ podem ser divididos em $\mu$ blocos consecutivos, cada um com $\nu$ coeficientes, de forma que
+$$c_0 = \langle [\mathbf{a}_1, ..., \mathbf{a}_\mu], [\mathbf{b}_1, ..., \mathbf{b}_\mu] \rangle$$
+e, como $c_{i\nu} = \langle \texttt{poly\_to\_vec}(a), \texttt{negashift}_{i\nu}(b) \rangle $ para cada $i=1, ..., \mu-1$ pode-se escrever $$\texttt{negashift}_{i\nu}(b) = [-\mathbf{b}_{\mu-i+1}, ..., -\mathbf{b}_\mu, \mathbf{b}_1 ..., \mathbf{b}_{\mu-i}]$$\footnote{Note que o vetor $\mathbf{b}$ já é $\texttt{negashift}_{0}(b)$ e essa é a reordenação e mudança de sinais necessária para escrever $\texttt{negashift}_{i\nu}(b)$ em termos de seus blocos.} e, portanto,
+$$c_{i\nu} = \langle [\mathbf{a}_1, ..., \mathbf{a}_\mu], [-\mathbf{b}_{\mu-i+1}, ..., -\mathbf{b}_\mu, \mathbf{b}_1 ..., \mathbf{b}_{\mu-i}] \rangle$$
+
+Além disso, $n$ é uma potência de 2, logo $\nu = n/\mu$ é par, então podemos dividir cada bloco $\mathbf{a}_i$ e $\mathbf{b}_i$ em duas metades com $\nu/2$ coeficientes cada: $\mathbf{a}_i = [\mathbf{a}_i', \mathbf{a}_i'']$, $\mathbf{b}_i = [\mathbf{b}_i', \mathbf{b}_i'']$.  Como cada conjunto $\mathbf{a}' = [\mathbf{a}'_1, ..., \mathbf{a}'_\mu]$, $\mathbf{a}'' = [\mathbf{a}''_1, ..., \mathbf{a}''_\mu]$, $\mathbf{b}' = [\mathbf{b}'_{1}, ..., \mathbf{b}'_{\mu}]$ e $\mathbf{b}'' = [\mathbf{b}''_{1}, ..., \mathbf{b}''_{\mu}]$ têm $n/2$ coeficientes, cada uma representa um polinômio de $R_{q,n/2}$.
+
+Agora, podemos escrever $c_{i\nu} = c_{i\nu}' + c_{i\nu}''$ onde
+$$c_{i\nu}' = \langle [\mathbf{a}_1', ..., \mathbf{a}_\mu'], [-\mathbf{b}_{\mu-i+1}', ..., -\mathbf{b}_\mu', \mathbf{b}_1' ..., \mathbf{b}_{\mu-i}'] \rangle$$
+$$c_{i\nu}'' = \langle [\mathbf{a}_1'', ..., \mathbf{a}_\mu''], [-\mathbf{b}_{\mu-i+1}'', ..., -\mathbf{b}_\mu'', \mathbf{b}_1'' ..., \mathbf{b}_{\mu-i}''] \rangle$$
+
+Note que, por definição de $\mathbf{a}$ e $\mathbf{b}$, os coeficientes de cada metade de bloco são independentes, logo os vetores $(c_{0}', c_{\nu}' ..., c_{\mu-1}')$ e $(c_{0}'', c_{\nu}'' ..., c_{\mu-1}'')$ são independentes um do outro. Além disso, os vetores $(c_{0}', c_{\nu}', ..., c_{\mu-1}')$ e $(c_{0}'', c_{\nu}'', ..., c_{\mu-1}'')$ têm ambos distribuição $\mathcal{P}_{n/2}$, pois são coeficientes associados às potências $x^{i\nu'}$ de um produto de polinômios em $R_{q,n/2}$. Dessa maneira, $\mathcal{P}_{n} = \mathcal{P}_{n/2} + \mathcal{P}_{n/2}$, onde ``$+$'' denota a convolução de distribuições independentes.
+
+\hfill $\square$
+
+\vspace{0.5cm}
+
+Note que este resultado pode ser aplicado $\log_2(n/\mu)$ vezes, de forma que
+$$\mathcal{P}_n = \underbrace{\mathcal{P}_\mu + ... + \mathcal{P}_\mu}_{n/\mu \text{ vezes}} = \frac{n}{\mu}\mathcal{P}_{\mu}.$$
+
+No mecanismo da demonstração, cada uma dessas aplicações decompõe $c_{i\nu}$ em uma soma de produtos internos onde os blocos que correspondem a $\mathbf{a}$ e $\mathbf{b}$ são dividios pela metade. A forma final da decomposição de $c_{i\nu}$ após as $\log_2(n/\mu)$ aplicações do Lema é
+\[
+c_{i\nu}
+=
+\sum_{j=0}^{\nu-1}
+\left\langle
+[\mathbf a^{(j)}_0,\mathbf a^{(j)}_1,\ldots,\mathbf a^{(j)}_{\mu-1}],
+[-\mathbf b^{(j)}_{\mu-i},\ldots,-\mathbf b^{(j)}_{\mu-1},
+\mathbf b^{(j)}_0,\ldots,\mathbf b^{(j)}_{\mu-i-1}]
+\right\rangle ,
+\]
+Mas cada um dos blocos $\mathbf{a}^{(i)}_j$ e $\mathbf{b}^{(i)}_j$ agora é unitário, então
+\begin{align*}
+c_{i\nu}
+&=
+\sum_{j=0}^{\nu-1}
+\left\langle
+[\mathbf{a}[j],\ldots,\mathbf{a}[j+(\mu-1)\nu]],
+[-\mathbf{b}[j+(\mu-i)\nu],\ldots,\mathbf{b}[j+(\mu-i-1)\nu]]
+\right\rangle \\
+&=
+\sum_{j=0}^{\nu-1}
+\mathbf{a}[j] \cdot (-\mathbf{b}[j+(\mu-i)\nu]) + 
+\cdots
++ \mathbf{a}[j+(\mu-1)\nu] \cdot \mathbf{b}[j+(\mu-i-1)\nu] \\
+&=
+\sum_{j=0}^{\nu-1}
+d_i^{(j)}
+\end{align*}
+
+Cada parcela $d_i^{(j)}$ é o $i$-ésimo coeficiente de um produto de polinômios de $R_{q,\mu}$ Ou seja, se denotarmos a distribuição desse produto como $\Pprod^{\mathcal{D}_1, \mathcal{D}_2}$, cada $c_{i\nu}$ é uma soma de $\nu$ coeficientes com distribuição $\Pprod^{\mathcal{D}_1, \mathcal{D}_2}$ e, portanto, $(c_0, c_\nu, ..., c_{(\mu -1)\nu})$ é uma soma de $\nu$ vetores de coeficientes com essa distribuição. Ou seja,
+
+$$\mathcal{P}_n = \nu \Pprod^{\mathcal{D}_1, \mathcal{D}_2} = \frac{n}{\mu} \Pprod^{\mathcal{D}_1, \mathcal{D}_2}.$$
+
+Agora, estenderemos esse resultado para a distribuição de coeficientes com índices transladados.
+
+\paragraph{Proposição 1. } Sejam $\mu$, $\nu$ e $n$ inteiros positivos com $\nu = n/\mu$ e $1<\mu<n$. Sejam $a$ e $b$ dois polinômios em $R_q$ com coeficientes aleatórios segundo distribuições $\mathcal{P}_1$ e $\mathcal{P}_2$, respectivamente, onde $\mathcal{P}_2$ é simétrica. Então, se $c = ab$, para cada $i= 0, ..., \nu$,
+$$\mathcal{P}_n = \Pr(c[i,\nu + i, 2\nu + i, ..., n-\nu + i]) = \mathcal{P}_n = \Pr(c[0,\nu, 2\nu, ..., n-\nu])$$
+
+\emph{Prova. } Como $c=ab$, $c_{i} = \langle \texttt{poly\_to\_vec}(a), \texttt{negashift}_{i}(b) \rangle$. Note que o primeiro termo do produto interno é fixo para cada $c_i$, então a variação na distribuição dos coeficientes de cada $c_i$ é totalmente determinada pelo componente $\texttt{negashift}_{i}(b)$. Entretanto, a distribuição $\mathcal{P}_2$ é simétrica, então os elementos de cada $\texttt{negashift}_{i}(b)$ tem a mesma distribuição. Por consequência, os coeficientes de cada $c_i$ tem a mesma distribuição.
+
+\hfill $\square$
+
+A partir do Lema 1 e da Proposição 1, a distribuição de todos os coeficientes de um produto de polinômios que verifiquem as hipóteses está determinada. Agora, trataremos da aplicação desses resultados sobre o polinômio de ruído do ML-KEM.
+
+Fixe $q=3329$ e $n=256$ e considere os produtos $\langle \mathbf{e}, \mathbf{r} \rangle$ e $\langle \mathbf{s}, \mathbf{e}_1 + \Delta \mathbf{u} \rangle$. Recordamos que $\mathbf{e}$, $\mathbf{r}$ e $\mathbf{s}$ são vetores cujas entradas são polinômios com coeficientes amostrados da CBD $\mathcal{B}_{\eta 1}$, que é simétrica. Dessa maneira, estes termos são somas de $k$ produtos de polinômios que verificam as hipóteses do Lema 1:
+$$\langle \mathbf{e}, \mathbf{r} \rangle = \sum_{i=0}^{k-1} \underbrace{\mathbf{e}[i]}_{\sim \mathcal{B}_{\eta 1}} \cdot \underbrace{\mathbf{r}[i]}_{\sim \mathcal{B}_{\eta 1}}$$
+$$\langle \mathbf{s}, \mathbf{e}_1 + \Delta \mathbf{u} \rangle = \sum_{i=0}^{k-1} \underbrace{\mathbf{s}[i]}_{\sim \mathcal{B}_{\eta 1}} \cdot (\mathbf{e}_1[i] + \Delta \mathbf{u}[i])$$
+
+Denote por $\Pprod^{\phi_a, \phi_b}$ a distribuição resultante do produto $c=ab$ onde $a$ e $b$ são polinômios amostrados das distribuições $\phi_a$ e $\phi_b$, respectivamente. Note que o Lema 1 pode ser aplicado $n/\mu$ vezes sobre cada produto de polinômios, dividindo os blocos $\mathbf{a}_i$ e $\mathbf{b}_i$ usados na demonstração até que sejam unitários
+
 
 
 \section{Além dos Minal Codes}
